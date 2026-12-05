@@ -1,0 +1,12 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5434/autoxpress}
+    username: ${DB_USERNAME:autoxpress}
+    password: ${DB_PASSWORD:autoxpress_dev}
+  thymeleaf:
+    cache: false
+
+logging:
+  level:
+    com.autoxpress: DEBUG
+    org.flywaydb: INFO

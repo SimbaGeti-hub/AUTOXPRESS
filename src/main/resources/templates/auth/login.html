@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign in | AutoXpress</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap-icons/bootstrap-icons.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script th:src="@{/js/theme-init.js}"></script>
+</head>
+<body class="ax-auth">
+<div class="ax-auth-grid">
+
+    <section class="ax-auth-hero">
+        <div class="ax-hero-brand">
+            <img th:src="@{/images/logo.svg}" alt="" width="44" height="44">
+            <span>AutoXpress Uganda Limited</span>
+        </div>
+        <img class="ax-hero-art" th:src="@{/images/login-hero.svg}" alt="">
+        <div class="ax-hero-copy">
+            <h2>Tires, parts and service. One system.</h2>
+            <p>Imports, stock, cash and credit sales, and the tire clinic, tracked in real time from Kisenyi.</p>
+        </div>
+    </section>
+
+    <section class="ax-auth-panel">
+        <div class="ax-auth-card">
+            <h1>Welcome back</h1>
+            <p class="ax-muted mb-4">Sign in to continue to your workspace.</p>
+
+            <div class="alert alert-danger ax-alert" th:if="${param.error}">
+                <i class="bi bi-exclamation-octagon-fill me-2"></i>Invalid username or password.
+            </div>
+            <div class="alert alert-danger ax-alert" th:if="${param.locked}">
+                <i class="bi bi-lock-fill me-2"></i>This account is locked after too many failed attempts. Try again in 15 minutes or contact an administrator.
+            </div>
+            <div class="alert alert-warning ax-alert" th:if="${param.disabled}">
+                <i class="bi bi-slash-circle-fill me-2"></i>This account has been deactivated. Contact an administrator.
+            </div>
+            <div class="alert alert-warning ax-alert" th:if="${param.expired}">
+                <i class="bi bi-clock-history me-2"></i>Your session expired. Please sign in again.
+            </div>
+            <div class="alert alert-success ax-alert" th:if="${param.logout}">
+                <i class="bi bi-check-circle-fill me-2"></i>You have been signed out.
+            </div>
+
+            <form th:action="@{/login}" method="post" data-once>
+                <div class="mb-3">
+                    <label class="form-label" for="username">Username</label>
+                    <div class="input-group ax-input">
+                        <span class="input-group-text"><i class="bi bi-person"></i></span>
+                        <input class="form-control" id="username" name="username" type="text"
+                               autocomplete="username" required autofocus>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" for="password">Password</label>
+                    <div class="input-group ax-input">
+                        <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                        <input class="form-control" id="password" name="password" type="password"
+                               autocomplete="current-password" required>
+                        <button class="btn ax-reveal" type="button" data-toggle-password="#password" aria-label="Show or hide password">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <button class="btn btn-ax w-100" type="submit">
+                    <span class="spinner-border spinner-border-sm me-2 d-none" aria-hidden="true"></span>
+                    <span>Sign in</span>
+                </button>
+            </form>
+
+            <p class="ax-muted small mt-4 mb-0">Forgot your password? Ask an administrator to reset it.</p>
+        </div>
+    </section>
+</div>
+<script th:src="@{/vendor/bootstrap/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

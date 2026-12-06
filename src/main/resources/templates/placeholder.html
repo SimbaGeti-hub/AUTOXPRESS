@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head>
+    <title th:text="${moduleTitle} + ' | AutoXpress'">Module | AutoXpress</title>
+</head>
+<body>
+<main class="ax-content">
+    <div class="ax-page-head">
+        <div>
+            <h1 th:text="${moduleTitle}">Module</h1>
+            <p class="ax-muted mb-0">This screen is being built.</p>
+        </div>
+    </div>
+    <div class="ax-card">
+        <div class="ax-empty ax-empty-lg">
+            <i class="bi bi-cone-striped"></i>
+            <h3>Coming soon</h3>
+            <p>You have signed in with the right permissions. This module arrives in an upcoming phase.</p>
+        </div>
+    </div>
+</main>
+</body>
+</html>

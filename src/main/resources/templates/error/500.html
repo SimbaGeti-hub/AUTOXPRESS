@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Something went wrong | AutoXpress</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap-icons/bootstrap-icons.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script th:src="@{/js/theme-init.js}"></script>
+</head>
+<body class="ax-auth ax-auth-single">
+<div class="ax-auth-card ax-auth-card-wide text-center">
+    <div class="ax-error-code">500</div>
+    <i class="bi bi-wrench-adjustable-circle ax-error-icon"></i>
+    <h1>Something went wrong</h1>
+    <p class="ax-muted">An unexpected problem occurred. Nothing was lost. Please try again or contact an administrator.</p>
+    <a class="btn btn-ax px-4" th:href="@{/}">Back to home</a>
+</div>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-label="Tire illustration">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#F97316" stop-opacity="0.38"/>
+      <stop offset="1" stop-color="#F97316" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F8FAFC"/>
+      <stop offset="0.55" stop-color="#CBD5E1"/>
+      <stop offset="1" stop-color="#94A3B8"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FDBA74"/>
+      <stop offset="1" stop-color="#EA580C"/>
+    </linearGradient>
+  </defs>
+  <circle cx="300" cy="300" r="290" fill="url(#glow)"/>
+  <g fill="none" stroke="#1E293B" stroke-width="1">
+    <circle cx="300" cy="300" r="270" stroke-dasharray="2 10"/>
+    <circle cx="300" cy="300" r="240" stroke-dasharray="2 14"/>
+  </g>
+  <circle cx="300" cy="300" r="226" fill="#0B1020" stroke="#1F2937" stroke-width="3"/>
+  <circle cx="300" cy="300" r="198" fill="none" stroke="#1B2538" stroke-width="58"/>
+  <circle cx="300" cy="300" r="198" fill="none" stroke="#0A0F1C" stroke-width="58" stroke-dasharray="26 15"/>
+  <circle cx="300" cy="300" r="169" fill="none" stroke="url(#accent)" stroke-width="5"/>
+  <circle cx="300" cy="300" r="160" fill="url(#rim)"/>
+  <circle cx="300" cy="300" r="136" fill="#0F172A"/>
+  <g stroke="#CBD5E1" stroke-width="13" stroke-linecap="round">
+    <line x1="300" y1="300" x2="300.0" y2="182.0"/>
+    <line x1="300" y1="300" x2="369.4" y2="204.5"/>
+    <line x1="300" y1="300" x2="412.2" y2="263.5"/>
+    <line x1="300" y1="300" x2="412.2" y2="336.5"/>
+    <line x1="300" y1="300" x2="369.4" y2="395.5"/>
+    <line x1="300" y1="300" x2="300.0" y2="418.0"/>
+    <line x1="300" y1="300" x2="230.6" y2="395.5"/>
+    <line x1="300" y1="300" x2="187.8" y2="336.5"/>
+    <line x1="300" y1="300" x2="187.8" y2="263.5"/>
+    <line x1="300" y1="300" x2="230.6" y2="204.5"/>
+  </g>
+  <circle cx="300" cy="300" r="136" fill="none" stroke="#0F172A" stroke-width="3"/>
+  <circle cx="300" cy="300" r="46" fill="url(#rim)"/>
+  <circle cx="300" cy="300" r="20" fill="url(#accent)"/>
+  <g fill="#0F172A"><circle cx="300.0" cy="270.0" r="4"/><circle cx="328.5" cy="290.7" r="4"/><circle cx="317.6" cy="324.3" r="4"/><circle cx="282.4" cy="324.3" r="4"/><circle cx="271.5" cy="290.7" r="4"/></g>
+  <path d="M150 470 Q300 520 450 470" stroke="#F97316" stroke-opacity="0.55" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M90 520 H510" stroke="#1E293B" stroke-width="3" stroke-dasharray="26 18" stroke-linecap="round"/>
+</svg>

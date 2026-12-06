@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head>
+    <title>Dashboard | AutoXpress</title>
+</head>
+<body>
+<main class="ax-content">
+    <div class="ax-page-head">
+        <div>
+            <h1>Dashboard</h1>
+            <p class="ax-muted mb-0">Live position of sales, stock, credit and the tire clinic.</p>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3">
+            <div class="ax-kpi">
+                <div class="ax-kpi-icon ax-tone-orange"><i class="bi bi-cash-coin"></i></div>
+                <div>
+                    <span class="ax-kpi-label">Sales today</span>
+                    <strong class="ax-kpi-value" th:text="'UGX ' + ${#numbers.formatDecimal(kpi['salesToday'], 1, 'COMMA', 0, 'POINT')}">UGX 0</strong>
+                    <small class="ax-muted" th:text="${kpi['salesCountToday']} + ' sale(s)'">0 sales</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="ax-kpi">
+                <div class="ax-kpi-icon ax-tone-green"><i class="bi bi-graph-up-arrow"></i></div>
+                <div>
+                    <span class="ax-kpi-label">Profit today</span>
+                    <strong class="ax-kpi-value" th:text="'UGX ' + ${#numbers.formatDecimal(kpi['profitToday'], 1, 'COMMA', 0, 'POINT')}">UGX 0</strong>
+                    <small class="ax-muted">After landed cost</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="ax-kpi">
+                <div class="ax-kpi-icon ax-tone-red"><i class="bi bi-hourglass-split"></i></div>
+                <div>
+                    <span class="ax-kpi-label">Owed by customers</span>
+                    <strong class="ax-kpi-value" th:text="'UGX ' + ${#numbers.formatDecimal(kpi['outstanding'], 1, 'COMMA', 0, 'POINT')}">UGX 0</strong>
+                    <small class="ax-muted" th:text="'UGX ' + ${#numbers.formatDecimal(kpi['overdue'], 1, 'COMMA', 0, 'POINT')} + ' overdue'">overdue</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="ax-kpi">
+                <div class="ax-kpi-icon ax-tone-blue"><i class="bi bi-boxes"></i></div>
+                <div>
+                    <span class="ax-kpi-label">Stock value (at cost)</span>
+                    <strong class="ax-kpi-value" th:text="'UGX ' + ${#numbers.formatDecimal(kpi['stockValue'], 1, 'COMMA', 0, 'POINT')}">UGX 0</strong>
+                    <small class="ax-muted" th:text="${kpi['lowStockCount']} + ' low stock, ' + ${kpi['openJobs']} + ' open job(s)'">0</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-xl-7">
+            <div class="ax-card">
+                <div class="ax-card-head">
+                    <h2><i class="bi bi-exclamation-triangle me-2 text-warning"></i>Low stock</h2>
+                    <span class="ax-badge ax-badge-warning" th:text="${kpi['lowStockCount']} + ' item(s)'">0</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table ax-table align-middle mb-0" th:unless="${#lists.isEmpty(lowStock)}">
+                        <thead><tr><th>Product</th><th class="text-end">In stock</th><th class="text-end">Reorder at</th><th class="text-end">Suggest</th><th>Status</th></tr></thead>
+                        <tbody>
+                        <tr th:each="row : ${lowStock}">
+                            <td th:text="${row['name']}">Product</td>
+                            <td class="text-end fw-semibold" th:text="${row['quantity_on_hand']}">0</td>
+                            <td class="text-end" th:text="${row['reorder_level']}">0</td>
+                            <td class="text-end" th:text="${row['suggested_order_qty']}">0</td>
+                            <td><span class="ax-badge"
+                                      th:classappend="${row['stock_status'] == 'OUT_OF_STOCK'} ? 'ax-badge-danger' : 'ax-badge-warning'"
+                                      th:text="${#strings.replace(row['stock_status'], '_', ' ')}">LOW</span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <div class="ax-empty" th:if="${#lists.isEmpty(lowStock)}">
+                        <i class="bi bi-check2-circle"></i><p>All stock levels are healthy.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-5">
+            <div class="ax-card">
+                <div class="ax-card-head"><h2><i class="bi bi-clock-history me-2 text-danger"></i>Credit ageing</h2></div>
+                <div class="table-responsive">
+                    <table class="table ax-table align-middle mb-0" th:unless="${#lists.isEmpty(aging)}">
+                        <thead><tr><th>Bucket (days overdue)</th><th class="text-end">Invoices</th><th class="text-end">Amount (UGX)</th></tr></thead>
+                        <tbody>
+                        <tr th:each="row : ${aging}">
+                            <td><span class="ax-badge"
+                                      th:classappend="${row['aging_bucket'] == 'NOT_DUE'} ? 'ax-badge-success' : (${row['aging_bucket'] == '1-30'} ? 'ax-badge-warning' : 'ax-badge-danger')"
+                                      th:text="${#strings.replace(row['aging_bucket'], '_', ' ')}">1-30</span></td>
+                            <td class="text-end" th:text="${row['invoices']}">0</td>
+                            <td class="text-end fw-semibold" th:text="${#numbers.formatDecimal(row['amount'], 1, 'COMMA', 0, 'POINT')}">0</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <div class="ax-empty" th:if="${#lists.isEmpty(aging)}">
+                        <i class="bi bi-emoji-smile"></i><p>No debtors. Great news.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-7">
+            <div class="ax-card">
+                <div class="ax-card-head"><h2><i class="bi bi-people me-2 text-orange"></i>Top debtors</h2></div>
+                <div class="table-responsive">
+                    <table class="table ax-table align-middle mb-0" th:unless="${#lists.isEmpty(debtors)}">
+                        <thead><tr><th>Customer</th><th class="text-end">Owes (UGX)</th><th class="text-end">Overdue (UGX)</th><th class="text-end">Days late</th></tr></thead>
+                        <tbody>
+                        <tr th:each="row : ${debtors}">
+                            <td th:text="${row['customer_name']}">Customer</td>
+                            <td class="text-end fw-semibold" th:text="${#numbers.formatDecimal(row['total_owed'], 1, 'COMMA', 0, 'POINT')}">0</td>
+                            <td class="text-end" th:text="${row['overdue_amount'] != null} ? ${#numbers.formatDecimal(row['overdue_amount'], 1, 'COMMA', 0, 'POINT')} : '0'">0</td>
+                            <td class="text-end" th:text="${row['max_days_overdue']}">0</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <div class="ax-empty" th:if="${#lists.isEmpty(debtors)}">
+                        <i class="bi bi-emoji-smile"></i><p>Nobody owes the business anything.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-5">
+            <div class="ax-card">
+                <div class="ax-card-head"><h2><i class="bi bi-receipt me-2 text-success"></i>Recent sales</h2></div>
+                <div class="table-responsive">
+                    <table class="table ax-table align-middle mb-0" th:unless="${#lists.isEmpty(recentSales)}">
+                        <thead><tr><th>Receipt</th><th>Type</th><th class="text-end">Total (UGX)</th></tr></thead>
+                        <tbody>
+                        <tr th:each="row : ${recentSales}">
+                            <td><span class="fw-semibold" th:text="${row['receipt_no']}">RCT</span><br><small class="ax-muted" th:text="${row['sale_day']}">date</small></td>
+                            <td><span class="ax-badge"
+                                      th:classappend="${row['payment_type'] == 'CASH'} ? 'ax-badge-success' : 'ax-badge-info'"
+                                      th:text="${row['payment_type']}">CASH</span></td>
+                            <td class="text-end fw-semibold" th:text="${#numbers.formatDecimal(row['revenue'], 1, 'COMMA', 0, 'POINT')}">0</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <div class="ax-empty" th:if="${#lists.isEmpty(recentSales)}">
+                        <i class="bi bi-receipt"></i><p>No sales recorded yet.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

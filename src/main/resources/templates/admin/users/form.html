@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head>
+    <title th:text="${editing} ? 'Edit user | AutoXpress' : 'Add user | AutoXpress'">User | AutoXpress</title>
+</head>
+<body>
+<main class="ax-content">
+    <div class="ax-page-head">
+        <div>
+            <h1 th:text="${editing} ? 'Edit user' : 'Add user'">User</h1>
+            <p class="ax-muted mb-0" th:unless="${editing}">A temporary password is generated and shown once after saving.</p>
+            <p class="ax-muted mb-0" th:if="${editing}">The username cannot be changed.</p>
+        </div>
+        <a class="btn ax-btn-ghost" th:href="@{/admin/users}"><i class="bi bi-arrow-left me-1"></i>Back to users</a>
+    </div>
+
+    <div class="ax-card">
+        <form class="p-4" th:action="${editing} ? @{/admin/users/{id}(id=${form.id})} : @{/admin/users}"
+              method="post" th:object="${form}" data-once novalidate>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="fullName">Full name *</label>
+                    <input class="form-control ax-field" id="fullName" type="text" th:field="*{fullName}" maxlength="120" autofocus
+                           th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{fullName}">Error</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="username">Username *</label>
+                    <input class="form-control ax-field" id="username" type="text" th:field="*{username}" maxlength="50"
+                           th:readonly="${editing}" th:classappend="${#fields.hasErrors('username')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{username}">Error</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="email">Email</label>
+                    <input class="form-control ax-field" id="email" type="email" th:field="*{email}" maxlength="120"
+                           th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{email}">Error</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="roleName">Role *</label>
+                    <select class="form-select ax-field" id="roleName" th:field="*{roleName}" th:disabled="${self}"
+                            th:classappend="${#fields.hasErrors('roleName')} ? 'is-invalid'">
+                        <option value="">Choose a role</option>
+                        <option th:each="r : ${roles}" th:value="${r.name}" th:text="${r.name} + ' - ' + ${r.description}">Role</option>
+                    </select>
+                    <input type="hidden" name="roleName" th:if="${self}" th:value="*{roleName}">
+                    <div class="invalid-feedback" th:errors="*{roleName}">Error</div>
+                    <small class="ax-muted" th:if="${self}">You cannot change your own role.</small>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+                <button class="btn btn-ax px-4" type="submit">
+                    <span class="spinner-border spinner-border-sm me-2 d-none" aria-hidden="true"></span>
+                    <span th:text="${editing} ? 'Save changes' : 'Create user'">Save</span>
+                </button>
+                <a class="btn ax-btn-ghost" th:href="@{/admin/users}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>

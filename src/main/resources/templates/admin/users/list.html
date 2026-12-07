@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head>
+    <title>Users | AutoXpress</title>
+</head>
+<body>
+<main class="ax-content">
+    <div class="ax-page-head">
+        <div>
+            <h1>Users</h1>
+            <p class="ax-muted mb-0">Staff accounts, their roles and their security status.</p>
+        </div>
+        <a class="btn btn-ax" th:href="@{/admin/users/new}"><i class="bi bi-person-plus me-1"></i>Add user</a>
+    </div>
+
+    <div class="alert alert-warning ax-alert d-flex align-items-start gap-3" th:if="${tempPassword}">
+        <i class="bi bi-key-fill fs-4"></i>
+        <div>
+            <strong>Temporary password for <span th:text="${tempFor}">user</span>:</strong>
+            <code class="fs-5 ms-2 user-select-all" th:text="${tempPassword}">Abc12345</code><br>
+            <small>Write it down and give it to the user now. It is shown only once, and they must change it at first sign in.</small>
+        </div>
+    </div>
+
+    <div class="ax-card">
+        <form class="ax-filter" th:action="@{/admin/users}" method="get">
+            <div class="input-group ax-input">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input class="form-control" type="search" name="q" th:value="${q}" placeholder="Search name, username or email">
+            </div>
+            <select class="form-select" name="role" aria-label="Role">
+                <option value="all" th:selected="${role == 'all'}">All roles</option>
+                <option value="ADMIN" th:selected="${role == 'ADMIN'}">Admin</option>
+                <option value="MANAGER" th:selected="${role == 'MANAGER'}">Manager</option>
+                <option value="CASHIER" th:selected="${role == 'CASHIER'}">Cashier</option>
+                <option value="MECHANIC" th:selected="${role == 'MECHANIC'}">Mechanic</option>
+            </select>
+            <button class="btn btn-ax" type="submit">Filter</button>
+            <a class="btn ax-btn-ghost" th:href="@{/admin/users}">Reset</a>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table ax-table align-middle mb-0" th:unless="${page.empty}">
+                <thead>
+                <tr><th>User</th><th>Role</th><th>Last sign in</th><th>Status</th><th class="text-end">Actions</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${page.content}">
+                    <td>
+                        <span class="fw-semibold" th:text="${r.user.fullName}">Name</span><br>
+                        <small class="ax-muted" th:text="${r.user.username} + (${r.user.email} != null ? ' | ' + ${r.user.email} : '')">user</small>
+                    </td>
+                    <td><span class="ax-badge ax-badge-info" th:text="${r.user.role.name}">ROLE</span></td>
+                    <td th:text="${r.lastLogin}">Never</td>
+                    <td>
+                        <span class="ax-badge" th:classappend="${r.user.active} ? 'ax-badge-success' : 'ax-badge-danger'"
+                              th:text="${r.user.active} ? 'Active' : 'Inactive'">Active</span>
+                        <span class="ax-badge ax-badge-warning" th:if="${r.locked}">Locked</span>
+                        <span class="ax-badge ax-badge-info" th:if="${r.user.mustChangePassword}">Temp password</span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm ax-btn-ghost" th:href="@{/admin/users/{id}/edit(id=${r.user.id})}" title="Edit"><i class="bi bi-pencil"></i></a>
+                        <button type="button" class="btn btn-sm btn-outline-success" th:if="${r.locked}" title="Unlock"
+                                th:data-confirm-action="@{/admin/users/{id}/unlock(id=${r.user.id})}"
+                                data-confirm-title="Unlock account"
+                                th:data-confirm-text="|Unlock ${r.user.username} so they can try again?|"
+                                data-confirm-button="Unlock" data-confirm-style="btn-success"><i class="bi bi-unlock"></i></button>
+                        <button type="button" class="btn btn-sm btn-outline-warning" title="Reset password"
+                                th:data-confirm-action="@{/admin/users/{id}/reset-password(id=${r.user.id})}"
+                                data-confirm-title="Reset password"
+                                th:data-confirm-text="|Create a new temporary password for ${r.user.username}? Their old password stops working.|"
+                                data-confirm-button="Reset password" data-confirm-style="btn-warning"><i class="bi bi-key"></i></button>
+                        <button type="button" class="btn btn-sm btn-outline-danger" th:if="${r.user.active and r.user.id != meId}" title="Deactivate"
+                                th:data-confirm-action="@{/admin/users/{id}/deactivate(id=${r.user.id})}"
+                                data-confirm-title="Deactivate user"
+                                th:data-confirm-text="|Deactivate ${r.user.username}? They will no longer be able to sign in.|"
+                                data-confirm-button="Deactivate"><i class="bi bi-slash-circle"></i></button>
+                        <button type="button" class="btn btn-sm btn-outline-success" th:unless="${r.user.active}" title="Activate"
+                                th:data-confirm-action="@{/admin/users/{id}/activate(id=${r.user.id})}"
+                                data-confirm-title="Activate user"
+                                th:data-confirm-text="|Activate ${r.user.username} again?|"
+                                data-confirm-button="Activate" data-confirm-style="btn-success"><i class="bi bi-check-circle"></i></button>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <div class="ax-empty" th:if="${page.empty}"><i class="bi bi-person-gear"></i><p>No users match your search.</p></div>
+        </div>
+
+        <div class="ax-card-foot" th:unless="${page.empty}">
+            <span th:text="'Showing ' + ${page.numberOfElements} + ' of ' + ${page.totalElements} + ' user(s)'">Showing</span>
+            <nav th:replace="~{layout/fragments :: pagination(${page}, '/admin/users', ${baseQuery})}"></nav>
+        </div>
+    </div>
+
+    <div th:replace="~{layout/fragments :: confirmModal}"></div>
+</main>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head>
+    <title>Products | AutoXpress</title>
+</head>
+<body>
+<main class="ax-content">
+    <div class="ax-page-head">
+        <div>
+            <h1>Products</h1>
+            <p class="ax-muted mb-0">Tires and spare parts. Stock and cost update automatically from imports and sales.</p>
+        </div>
+        <a class="btn btn-ax" th:href="@{/products/new}"><i class="bi bi-plus-lg me-1"></i>Add product</a>
+    </div>
+
+    <div class="ax-card">
+        <form class="ax-filter" th:action="@{/products}" method="get">
+            <div class="input-group ax-input">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input class="form-control" type="search" name="q" th:value="${q}" placeholder="Search name, SKU, brand or size">
+            </div>
+            <select class="form-select" name="category" aria-label="Category">
+                <option value="0">All categories</option>
+                <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}" th:selected="${c.id == category}">Category</option>
+            </select>
+            <select class="form-select" name="status" aria-label="Status">
+                <option value="all" th:selected="${status == 'all'}">All statuses</option>
+                <option value="active" th:selected="${status == 'active'}">Active</option>
+                <option value="inactive" th:selected="${status == 'inactive'}">Inactive</option>
+            </select>
+            <button class="btn btn-ax" type="submit">Filter</button>
+            <a class="btn ax-btn-ghost" th:href="@{/products}">Reset</a>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table ax-table align-middle mb-0" th:unless="${page.empty}">
+                <thead>
+                <tr><th>Product</th><th>Category</th><th class="text-end">In stock</th><th class="text-end">Avg cost</th><th class="text-end">Price</th><th>Status</th><th class="text-end">Actions</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${page.content}">
+                    <td>
+                        <div class="d-flex align-items-center gap-3">
+                            <img class="ax-thumb" th:if="${p.imagePath != null}" th:src="@{/uploads/{f}(f=${p.imagePath})}" alt="">
+                            <span class="ax-thumb d-flex align-items-center justify-content-center ax-muted" th:unless="${p.imagePath != null}"><i class="bi bi-image"></i></span>
+                            <div>
+                                <span class="fw-semibold" th:text="${p.name}">Product</span><br>
+                                <small class="ax-muted" th:text="${p.sku} + (${p.tireSize} != null ? ' | ' + ${p.tireSize} : '') + (${p.itemCondition == 'USED'} ? ' | Used' : '')">SKU</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td th:text="${p.category.name}">Category</td>
+                    <td class="text-end">
+                        <span class="fw-semibold" th:text="${p.quantityOnHand}">0</span>
+                        <span class="ax-badge ms-1" th:if="${p.quantityOnHand == 0}" th:classappend="'ax-badge-danger'">Out</span>
+                        <span class="ax-badge ms-1" th:if="${p.quantityOnHand > 0 and p.quantityOnHand <= p.reorderLevel}" th:classappend="'ax-badge-warning'">Low</span>
+                    </td>
+                    <td class="text-end" th:text="${#numbers.formatDecimal(p.averageCost, 1, 'COMMA', 0, 'POINT')}">0</td>
+                    <td class="text-end fw-semibold" th:text="${#numbers.formatDecimal(p.resalePrice, 1, 'COMMA', 0, 'POINT')}">0</td>
+                    <td><span class="ax-badge" th:classappend="${p.active} ? 'ax-badge-success' : 'ax-badge-danger'"
+                              th:text="${p.active} ? 'Active' : 'Inactive'">Active</span></td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm ax-btn-ghost" th:href="@{/products/{id}/edit(id=${p.id})}" title="Edit"><i class="bi bi-pencil"></i></a>
+                        <button type="button" class="btn btn-sm btn-outline-danger" th:if="${p.active}" title="Deactivate"
+                                th:data-confirm-action="@{/products/{id}/deactivate(id=${p.id})}"
+                                data-confirm-title="Deactivate product"
+                                th:data-confirm-text="|Deactivate ${p.name}? A product that still has stock cannot be deactivated.|"
+                                data-confirm-button="Deactivate"><i class="bi bi-slash-circle"></i></button>
+                        <button type="button" class="btn btn-sm btn-outline-success" th:unless="${p.active}" title="Activate"
+                                th:data-confirm-action="@{/products/{id}/activate(id=${p.id})}"
+                                data-confirm-title="Activate product"
+                                th:data-confirm-text="|Activate ${p.name} again?|"
+                                data-confirm-button="Activate" data-confirm-style="btn-success"><i class="bi bi-check-circle"></i></button>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <div class="ax-empty" th:if="${page.empty}">
+                <i class="bi bi-box-seam"></i>
+                <p>No products match your search.</p>
+                <a class="btn btn-ax btn-sm mt-2" th:href="@{/products/new}">Add a product</a>
+            </div>
+        </div>
+
+        <div class="ax-card-foot" th:unless="${page.empty}">
+            <span th:text="'Showing ' + ${page.numberOfElements} + ' of ' + ${page.totalElements} + ' product(s)'">Showing</span>
+            <nav th:replace="~{layout/fragments :: pagination(${page}, '/products', ${baseQuery})}"></nav>
+        </div>
+    </div>
+
+    <div th:replace="~{layout/fragments :: confirmModal}"></div>
+</main>
+</body>
+</html>

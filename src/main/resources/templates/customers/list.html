@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head>
+    <title>Customers | AutoXpress</title>
+</head>
+<body>
+<main class="ax-content">
+    <div class="ax-page-head">
+        <div>
+            <h1>Customers</h1>
+            <p class="ax-muted mb-0">Individuals and organizations you sell to, with their vehicles and credit.</p>
+        </div>
+        <a class="btn btn-ax" th:href="@{/customers/new}"><i class="bi bi-plus-lg me-1"></i>Add customer</a>
+    </div>
+
+    <div class="ax-card">
+        <form class="ax-filter" th:action="@{/customers}" method="get">
+            <div class="input-group ax-input">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input class="form-control" type="search" name="q" th:value="${q}" placeholder="Search name, phone or contact">
+            </div>
+            <select class="form-select" name="type" aria-label="Type">
+                <option value="all" th:selected="${type == 'all'}">All types</option>
+                <option value="INDIVIDUAL" th:selected="${type == 'INDIVIDUAL'}">Individuals</option>
+                <option value="ORGANIZATION" th:selected="${type == 'ORGANIZATION'}">Organizations</option>
+            </select>
+            <select class="form-select" name="status" aria-label="Status">
+                <option value="all" th:selected="${status == 'all'}">All statuses</option>
+                <option value="active" th:selected="${status == 'active'}">Active</option>
+                <option value="inactive" th:selected="${status == 'inactive'}">Inactive</option>
+            </select>
+            <button class="btn btn-ax" type="submit">Filter</button>
+            <a class="btn ax-btn-ghost" th:href="@{/customers}">Reset</a>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table ax-table align-middle mb-0" th:unless="${page.empty}">
+                <thead>
+                <tr><th>Customer</th><th>Type</th><th>Phone</th><th class="text-end">Credit limit (UGX)</th><th>Status</th><th class="text-end">Actions</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${page.content}">
+                    <td>
+                        <a class="fw-semibold text-decoration-none" th:href="@{/customers/{id}(id=${c.id})}" th:text="${c.name}">Customer</a><br>
+                        <small class="ax-muted" th:text="${c.contactPerson}">contact</small>
+                    </td>
+                    <td><span class="ax-badge" th:classappend="${c.customerType == 'ORGANIZATION'} ? 'ax-badge-info' : 'ax-badge-warning'"
+                              th:text="${c.customerType == 'ORGANIZATION'} ? 'Organization' : 'Individual'">Type</span></td>
+                    <td th:text="${c.phone}">Phone</td>
+                    <td class="text-end" th:text="${#numbers.formatDecimal(c.creditLimit, 1, 'COMMA', 0, 'POINT')}">0</td>
+                    <td><span class="ax-badge" th:classappend="${c.active} ? 'ax-badge-success' : 'ax-badge-danger'"
+                              th:text="${c.active} ? 'Active' : 'Inactive'">Active</span></td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm ax-btn-ghost" th:href="@{/customers/{id}(id=${c.id})}" title="View"><i class="bi bi-eye"></i></a>
+                        <a class="btn btn-sm ax-btn-ghost" th:href="@{/customers/{id}/edit(id=${c.id})}" title="Edit"><i class="bi bi-pencil"></i></a>
+                        <button type="button" class="btn btn-sm btn-outline-danger" th:if="${c.active}" title="Deactivate"
+                                th:data-confirm-action="@{/customers/{id}/deactivate(id=${c.id})}"
+                                data-confirm-title="Deactivate customer"
+                                th:data-confirm-text="|Deactivate ${c.name}? A customer who still owes money cannot be deactivated.|"
+                                data-confirm-button="Deactivate"><i class="bi bi-slash-circle"></i></button>
+                        <button type="button" class="btn btn-sm btn-outline-success" th:unless="${c.active}" title="Activate"
+                                th:data-confirm-action="@{/customers/{id}/activate(id=${c.id})}"
+                                data-confirm-title="Activate customer"
+                                th:data-confirm-text="|Activate ${c.name} again?|"
+                                data-confirm-button="Activate" data-confirm-style="btn-success"><i class="bi bi-check-circle"></i></button>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <div class="ax-empty" th:if="${page.empty}">
+                <i class="bi bi-people"></i>
+                <p>No customers match your search.</p>
+                <a class="btn btn-ax btn-sm mt-2" th:href="@{/customers/new}">Add a customer</a>
+            </div>
+        </div>
+
+        <div class="ax-card-foot" th:unless="${page.empty}">
+            <span th:text="'Showing ' + ${page.numberOfElements} + ' of ' + ${page.totalElements} + ' customer(s)'">Showing</span>
+            <nav th:replace="~{layout/fragments :: pagination(${page}, '/customers', ${baseQuery})}"></nav>
+        </div>
+    </div>
+
+    <div th:replace="~{layout/fragments :: confirmModal}"></div>
+</main>
+</body>
+</html>

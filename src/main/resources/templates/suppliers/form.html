@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head>
+    <title th:text="${editing} ? 'Edit supplier | AutoXpress' : 'Add supplier | AutoXpress'">Supplier | AutoXpress</title>
+</head>
+<body>
+<main class="ax-content">
+    <div class="ax-page-head">
+        <div>
+            <h1 th:text="${editing} ? 'Edit supplier' : 'Add supplier'">Supplier</h1>
+            <p class="ax-muted mb-0">Fields marked * are required.</p>
+        </div>
+        <a class="btn ax-btn-ghost" th:href="@{/suppliers}"><i class="bi bi-arrow-left me-1"></i>Back to suppliers</a>
+    </div>
+
+    <div class="ax-card">
+        <form class="p-4" th:action="${editing} ? @{/suppliers/{id}(id=${form.id})} : @{/suppliers}"
+              method="post" th:object="${form}" data-once novalidate>
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <label class="form-label" for="name">Supplier name *</label>
+                    <input class="form-control ax-field" id="name" type="text" th:field="*{name}" maxlength="150" autofocus
+                           th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{name}">Error</div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="country">Country *</label>
+                    <select class="form-select ax-field" id="country" th:field="*{country}"
+                            th:classappend="${#fields.hasErrors('country')} ? 'is-invalid'">
+                        <option value="">Choose a country</option>
+                        <option th:each="c : ${countries}" th:value="${c}" th:text="${c}">Country</option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{country}">Error</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="contactPerson">Contact person</label>
+                    <input class="form-control ax-field" id="contactPerson" type="text" th:field="*{contactPerson}" maxlength="120"
+                           th:classappend="${#fields.hasErrors('contactPerson')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{contactPerson}">Error</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="phone">Phone</label>
+                    <input class="form-control ax-field" id="phone" type="text" th:field="*{phone}" maxlength="30"
+                           placeholder="+81 45 555 0163" th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{phone}">Error</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="email">Email</label>
+                    <input class="form-control ax-field" id="email" type="email" th:field="*{email}" maxlength="120"
+                           th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{email}">Error</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="address">Address</label>
+                    <input class="form-control ax-field" id="address" type="text" th:field="*{address}" maxlength="250"
+                           th:classappend="${#fields.hasErrors('address')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{address}">Error</div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+                <button class="btn btn-ax px-4" type="submit">
+                    <span class="spinner-border spinner-border-sm me-2 d-none" aria-hidden="true"></span>
+                    <span th:text="${editing} ? 'Save changes' : 'Add supplier'">Save</span>
+                </button>
+                <a class="btn ax-btn-ghost" th:href="@{/suppliers}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>

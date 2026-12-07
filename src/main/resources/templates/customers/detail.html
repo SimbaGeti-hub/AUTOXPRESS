@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head>
+    <title th:text="${customer.name} + ' | AutoXpress'">Customer | AutoXpress</title>
+</head>
+<body>
+<main class="ax-content">
+    <div class="ax-page-head">
+        <div>
+            <h1 th:text="${customer.name}">Customer</h1>
+            <span class="ax-badge" th:classappend="${customer.customerType == 'ORGANIZATION'} ? 'ax-badge-info' : 'ax-badge-warning'"
+                  th:text="${customer.customerType == 'ORGANIZATION'} ? 'Organization' : 'Individual'">Type</span>
+            <span class="ax-badge" th:classappend="${customer.active} ? 'ax-badge-success' : 'ax-badge-danger'"
+                  th:text="${customer.active} ? 'Active' : 'Inactive'">Active</span>
+        </div>
+        <div class="d-flex gap-2">
+            <a class="btn ax-btn-ghost" th:href="@{/customers}"><i class="bi bi-arrow-left me-1"></i>Back</a>
+            <a class="btn btn-ax" th:href="@{/customers/{id}/edit(id=${customer.id})}"><i class="bi bi-pencil me-1"></i>Edit</a>
+        </div>
+    </div>
+
+    <div class="ax-card mb-3">
+        <div class="row g-0">
+            <div class="col-6 col-md-3 ax-stat"><small>Credit limit</small>
+                <strong th:text="'UGX ' + ${#numbers.formatDecimal(customer.creditLimit, 1, 'COMMA', 0, 'POINT')}">0</strong></div>
+            <div class="col-6 col-md-3 ax-stat"><small>Currently owes</small>
+                <strong th:text="'UGX ' + ${#numbers.formatDecimal(position['owed'], 1, 'COMMA', 0, 'POINT')}">0</strong></div>
+            <div class="col-6 col-md-3 ax-stat"><small>Overdue</small>
+                <strong class="text-danger" th:text="'UGX ' + ${#numbers.formatDecimal(position['overdue'], 1, 'COMMA', 0, 'POINT')}">0</strong></div>
+            <div class="col-6 col-md-3 ax-stat"><small>Credit available</small>
+                <strong class="text-success" th:text="'UGX ' + ${#numbers.formatDecimal(available, 1, 'COMMA', 0, 'POINT')}">0</strong></div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-lg-4">
+            <div class="ax-card h-100">
+                <div class="ax-card-head"><h2>Contact details</h2></div>
+                <dl class="ax-detail p-3 mb-0">
+                    <dt>Contact person</dt><dd th:text="${customer.contactPerson} ?: 'Not set'">Contact</dd>
+                    <dt>Phone</dt><dd th:text="${customer.phone}">Phone</dd>
+                    <dt>Email</dt><dd th:text="${customer.email} ?: 'Not set'">Email</dd>
+                    <dt>Address</dt><dd class="mb-0" th:text="${customer.address} ?: 'Not set'">Address</dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="ax-card h-100">
+                <div class="ax-card-head">
+                    <h2><i class="bi bi-car-front me-2 text-orange"></i>Vehicles</h2>
+                    <span class="ax-badge ax-badge-info" th:text="${#lists.size(vehicles)} + ' vehicle(s)'">0</span>
+                </div>
+                <div class="table-responsive" th:unless="${#lists.isEmpty(vehicles)}">
+                    <table class="table ax-table align-middle mb-0">
+                        <thead><tr><th>Plate</th><th>Make</th><th>Model</th><th>Year</th><th class="text-end">Actions</th></tr></thead>
+                        <tbody>
+                        <tr th:each="v : ${vehicles}">
+                            <td class="fw-semibold" th:text="${v.plateNo}">UBA 000A</td>
+                            <td th:text="${v.make}">Make</td>
+                            <td th:text="${v.model}">Model</td>
+                            <td th:text="${v.year}">2015</td>
+                            <td class="text-end">
+                                <button type="button" class="btn btn-sm btn-outline-danger" title="Remove vehicle"
+                                        th:data-confirm-action="@{/customers/{id}/vehicles/{vid}/delete(id=${customer.id},vid=${v.id})}"
+                                        data-confirm-title="Remove vehicle"
+                                        th:data-confirm-text="|Remove ${v.plateNo} from this customer?|"
+                                        data-confirm-button="Remove"><i class="bi bi-trash"></i></button>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="ax-empty" th:if="${#lists.isEmpty(vehicles)}"><i class="bi bi-car-front"></i><p>No vehicles recorded yet.</p></div>
+
+                <form class="p-3 border-top" th:action="@{/customers/{id}/vehicles(id=${customer.id})}" method="post"
+                      th:object="${vehicleForm}" data-once novalidate>
+                    <div class="ax-form-section mb-2">Add a vehicle</div>
+                    <div class="row g-2">
+                        <div class="col-md-3">
+                            <input class="form-control ax-field" type="text" th:field="*{plateNo}" placeholder="Plate *" maxlength="15"
+                                   th:classappend="${#fields.hasErrors('plateNo')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{plateNo}">Error</div>
+                        </div>
+                        <div class="col-md-3">
+                            <input class="form-control ax-field" type="text" th:field="*{make}" placeholder="Make" maxlength="60"
+                                   th:classappend="${#fields.hasErrors('make')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{make}">Error</div>
+                        </div>
+                        <div class="col-md-3">
+                            <input class="form-control ax-field" type="text" th:field="*{model}" placeholder="Model" maxlength="60"
+                                   th:classappend="${#fields.hasErrors('model')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{model}">Error</div>
+                        </div>
+                        <div class="col-md-2">
+                            <input class="form-control ax-field" type="number" th:field="*{year}" placeholder="Year" min="1950" max="2100"
+                                   th:classappend="${#fields.hasErrors('year')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{year}">Error</div>
+                        </div>
+                        <div class="col-md-1">
+                            <button class="btn btn-ax w-100" type="submit" title="Add vehicle">
+                                <span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span>
+                                <i class="bi bi-plus-lg"></i>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="ax-card">
+        <div class="ax-card-head"><h2><i class="bi bi-hourglass-split me-2 text-danger"></i>Unpaid credit sales</h2></div>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(openSales)}">
+            <table class="table ax-table align-middle mb-0">
+                <thead><tr><th>Receipt</th><th>Sold</th><th>Due</th><th class="text-end">Total</th><th class="text-end">Paid</th><th class="text-end">Balance</th><th>Age</th></tr></thead>
+                <tbody>
+                <tr th:each="s : ${openSales}">
+                    <td class="fw-semibold" th:text="${s['receipt_no']}">RCT</td>
+                    <td th:text="${#dates.format(s['sale_date'], 'dd MMM yyyy')}">date</td>
+                    <td th:text="${#dates.format(s['due_date'], 'dd MMM yyyy')}">date</td>
+                    <td class="text-end" th:text="${#numbers.formatDecimal(s['total'], 1, 'COMMA', 0, 'POINT')}">0</td>
+                    <td class="text-end" th:text="${#numbers.formatDecimal(s['amount_paid'], 1, 'COMMA', 0, 'POINT')}">0</td>
+                    <td class="text-end fw-semibold" th:text="${#numbers.formatDecimal(s['balance'], 1, 'COMMA', 0, 'POINT')}">0</td>
+                    <td><span class="ax-badge"
+                              th:classappend="${s['aging_bucket'] == 'NOT_DUE'} ? 'ax-badge-success' : (${s['aging_bucket'] == '1-30'} ? 'ax-badge-warning' : 'ax-badge-danger')"
+                              th:text="${s['aging_bucket'] == 'NOT_DUE'} ? 'Not due' : ${s['days_overdue']} + ' days late'">Age</span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="ax-empty" th:if="${#lists.isEmpty(openSales)}"><i class="bi bi-check2-circle"></i><p>Nothing owed. This customer is fully paid up.</p></div>
+    </div>
+
+    <div th:replace="~{layout/fragments :: confirmModal}"></div>
+</main>
+</body>
+</html>

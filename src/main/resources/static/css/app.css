@@ -183,3 +183,27 @@ h1, h2, h3 { letter-spacing: -.01em; }
   .ax-auth-grid { grid-template-columns: 1fr; }
   .ax-auth-hero { display: none; }
 }
+
+/* Phase 3: list pages, filters, details, pop-ups */
+.ax-filter { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--ax-border); }
+.ax-filter .input-group { max-width: 360px; flex: 1 1 240px; }
+.ax-filter .form-select { max-width: 190px; border-color: var(--ax-border); }
+.ax-card-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--ax-border); font-size: .85rem; color: var(--ax-muted); }
+.ax-pagination .page-link { border-radius: 8px; margin: 0 2px; color: var(--ax-text); background: var(--ax-card); border-color: var(--ax-border); }
+.ax-pagination .page-item.active .page-link { background: var(--ax-orange); border-color: var(--ax-orange); color: #fff; }
+.ax-pagination .page-item.disabled .page-link { opacity: .5; }
+.ax-modal { border: 0; border-radius: 16px; background: var(--ax-card); color: var(--ax-text); }
+.ax-detail dt { color: var(--ax-muted); font-weight: 600; font-size: .74rem; text-transform: uppercase; letter-spacing: .05em; }
+.ax-detail dd { margin-bottom: 14px; }
+.ax-stat { padding: 16px 20px; border-right: 1px solid var(--ax-border); }
+.ax-stat:last-child { border-right: 0; }
+.ax-stat small { display: block; color: var(--ax-muted); text-transform: uppercase; letter-spacing: .05em; font-size: .7rem; }
+.ax-stat strong { font-size: 1.15rem; }
+.ax-form-section { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ax-muted); font-weight: 650; margin: 8px 0 -4px; }
+.ax-thumb { width: 44px; height: 44px; object-fit: cover; border-radius: 10px; border: 1px solid var(--ax-border); background: var(--ax-hover); }
+.btn-sm.ax-btn-ghost { padding: .3rem .6rem; border-radius: 8px; }
+
+.ax-signout-form { margin: 10px 0 0; }
+.ax-signout { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border: 0; border-radius: 10px; background: rgba(239, 68, 68, .14); color: #FCA5A5; font-weight: 600; }
+.ax-signout:hover { background: rgba(239, 68, 68, .26); color: #fff; }
+.ax-signout i { width: 22px; text-align: center; font-size: 1.1rem; }

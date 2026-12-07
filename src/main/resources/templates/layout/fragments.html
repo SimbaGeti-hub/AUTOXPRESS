@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Page numbers that keep the current search: pagination(page, '/suppliers', baseQuery) -->
+<nav th:fragment="pagination(page, path, baseQuery)" th:if="${page.totalPages > 1}" aria-label="Pages">
+    <ul class="pagination ax-pagination mb-0">
+        <li class="page-item" th:classappend="${page.first} ? 'disabled'">
+            <a class="page-link" th:href="${path + '?' + baseQuery + 'page=' + (page.number - 1)}" aria-label="Previous">&laquo;</a>
+        </li>
+        <li class="page-item" th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}"
+            th:classappend="${i == page.number} ? 'active'">
+            <a class="page-link" th:href="${path + '?' + baseQuery + 'page=' + i}" th:text="${i + 1}">1</a>
+        </li>
+        <li class="page-item" th:classappend="${page.last} ? 'disabled'">
+            <a class="page-link" th:href="${path + '?' + baseQuery + 'page=' + (page.number + 1)}" aria-label="Next">&raquo;</a>
+        </li>
+    </ul>
+</nav>
+
+<!-- One confirmation pop-up for the whole page. Buttons with data-confirm-action open it. -->
+<div th:fragment="confirmModal">
+    <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content ax-modal">
+                <form id="confirmForm" method="post" th:action="@{/}" data-once>
+                    <div class="modal-header border-0">
+                        <h5 class="modal-title" id="confirmTitle">Please confirm</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body pt-0"><p class="mb-0 ax-muted" id="confirmText">Are you sure?</p></div>
+                    <div class="modal-footer border-0">
+                        <button type="button" class="btn ax-btn-ghost" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" id="confirmButton" class="btn btn-danger">Confirm</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <script th:src="@{/js/confirm.js}"></script>
+</div>
+
+</body>
+</html>

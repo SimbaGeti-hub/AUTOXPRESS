@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head>
+    <title>Suppliers | AutoXpress</title>
+</head>
+<body>
+<main class="ax-content">
+    <div class="ax-page-head">
+        <div>
+            <h1>Suppliers</h1>
+            <p class="ax-muted mb-0">The companies you import tires and spare parts from.</p>
+        </div>
+        <a class="btn btn-ax" th:href="@{/suppliers/new}"><i class="bi bi-plus-lg me-1"></i>Add supplier</a>
+    </div>
+
+    <div class="ax-card">
+        <form class="ax-filter" th:action="@{/suppliers}" method="get">
+            <div class="input-group ax-input">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input class="form-control" type="search" name="q" th:value="${q}" placeholder="Search name, country or contact">
+            </div>
+            <select class="form-select" name="status" aria-label="Status">
+                <option value="all" th:selected="${status == 'all'}">All statuses</option>
+                <option value="active" th:selected="${status == 'active'}">Active</option>
+                <option value="inactive" th:selected="${status == 'inactive'}">Inactive</option>
+            </select>
+            <button class="btn btn-ax" type="submit">Filter</button>
+            <a class="btn ax-btn-ghost" th:href="@{/suppliers}">Reset</a>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table ax-table align-middle mb-0" th:unless="${page.empty}">
+                <thead>
+                <tr><th>Supplier</th><th>Country</th><th>Contact</th><th>Phone</th><th>Status</th><th class="text-end">Actions</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="s : ${page.content}">
+                    <td>
+                        <span class="fw-semibold" th:text="${s.name}">Supplier</span><br>
+                        <small class="ax-muted" th:text="${s.email}">email</small>
+                    </td>
+                    <td><span class="ax-badge ax-badge-info" th:text="${s.country}">Italy</span></td>
+                    <td th:text="${s.contactPerson}">Contact</td>
+                    <td th:text="${s.phone}">Phone</td>
+                    <td><span class="ax-badge" th:classappend="${s.active} ? 'ax-badge-success' : 'ax-badge-danger'"
+                              th:text="${s.active} ? 'Active' : 'Inactive'">Active</span></td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm ax-btn-ghost" th:href="@{/suppliers/{id}/edit(id=${s.id})}" title="Edit">
+                            <i class="bi bi-pencil"></i></a>
+                        <button type="button" class="btn btn-sm btn-outline-danger" th:if="${s.active}" title="Deactivate"
+                                th:data-confirm-action="@{/suppliers/{id}/deactivate(id=${s.id})}"
+                                data-confirm-title="Deactivate supplier"
+                                th:data-confirm-text="|Deactivate ${s.name}? Its history is kept and you can activate it again later.|"
+                                data-confirm-button="Deactivate">
+                            <i class="bi bi-slash-circle"></i></button>
+                        <button type="button" class="btn btn-sm btn-outline-success" th:unless="${s.active}" title="Activate"
+                                th:data-confirm-action="@{/suppliers/{id}/activate(id=${s.id})}"
+                                data-confirm-title="Activate supplier"
+                                th:data-confirm-text="|Activate ${s.name} again?|"
+                                data-confirm-button="Activate" data-confirm-style="btn-success">
+                            <i class="bi bi-check-circle"></i></button>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <div class="ax-empty" th:if="${page.empty}">
+                <i class="bi bi-building"></i>
+                <p>No suppliers match your search.</p>
+                <a class="btn btn-ax btn-sm mt-2" th:href="@{/suppliers/new}">Add the first supplier</a>
+            </div>
+        </div>
+
+        <div class="ax-card-foot" th:unless="${page.empty}">
+            <span th:text="'Showing ' + ${page.numberOfElements} + ' of ' + ${page.totalElements} + ' supplier(s)'">Showing</span>
+            <nav th:replace="~{layout/fragments :: pagination(${page}, '/suppliers', ${baseQuery})}"></nav>
+        </div>
+    </div>
+
+    <div th:replace="~{layout/fragments :: confirmModal}"></div>
+</main>
+</body>
+</html>

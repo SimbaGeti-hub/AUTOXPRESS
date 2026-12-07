@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head>
+    <title th:text="${editing} ? 'Edit batch | AutoXpress' : 'New batch | AutoXpress'">Batch | AutoXpress</title>
+</head>
+<body>
+<main class="ax-content">
+    <div class="ax-page-head">
+        <div>
+            <h1 th:text="${editing} ? 'Edit batch' : 'New import batch'">Batch</h1>
+            <p class="ax-muted mb-0">Freight, customs and other costs are shared across the items by value to give each item its landed cost.</p>
+        </div>
+        <a class="btn ax-btn-ghost" th:href="@{/batches}"><i class="bi bi-arrow-left me-1"></i>Back to batches</a>
+    </div>
+
+    <div class="ax-card">
+        <form class="p-4" th:action="${editing} ? @{/batches/{id}(id=${form.id})} : @{/batches}"
+              method="post" th:object="${form}" data-once novalidate>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="supplierId">Supplier *</label>
+                    <select class="form-select ax-field" id="supplierId" th:field="*{supplierId}"
+                            th:classappend="${#fields.hasErrors('supplierId')} ? 'is-invalid'">
+                        <option value="">Choose a supplier</option>
+                        <option th:each="s : ${suppliers}" th:value="${s['id']}" th:text="${s['name']}" th:data-country="${s['country']}">Supplier</option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{supplierId}">Error</div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="countryOfOrigin">Country of origin *</label>
+                    <input class="form-control ax-field" id="countryOfOrigin" type="text" th:field="*{countryOfOrigin}" maxlength="60"
+                           th:classappend="${#fields.hasErrors('countryOfOrigin')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{countryOfOrigin}">Error</div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="importDate">Import date *</label>
+                    <input class="form-control ax-field" id="importDate" type="date" th:field="*{importDate}"
+                           th:classappend="${#fields.hasErrors('importDate')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{importDate}">Error</div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="invoiceNo">Supplier invoice number</label>
+                    <input class="form-control ax-field" id="invoiceNo" type="text" th:field="*{invoiceNo}" maxlength="60"
+                           th:classappend="${#fields.hasErrors('invoiceNo')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{invoiceNo}">Error</div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="freightCost">Freight cost (UGX) *</label>
+                    <input class="form-control ax-field" id="freightCost" type="number" min="0" step="1000" th:field="*{freightCost}"
+                           th:classappend="${#fields.hasErrors('freightCost')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{freightCost}">Error</div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="customsCost">Customs cost (UGX) *</label>
+                    <input class="form-control ax-field" id="customsCost" type="number" min="0" step="1000" th:field="*{customsCost}"
+                           th:classappend="${#fields.hasErrors('customsCost')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{customsCost}">Error</div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="otherCosts">Other costs (UGX) *</label>
+                    <input class="form-control ax-field" id="otherCosts" type="number" min="0" step="1000" th:field="*{otherCosts}"
+                           th:classappend="${#fields.hasErrors('otherCosts')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{otherCosts}">Error</div>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="notes">Notes</label>
+                    <textarea class="form-control ax-field" id="notes" rows="2" th:field="*{notes}" maxlength="1000"
+                              th:classappend="${#fields.hasErrors('notes')} ? 'is-invalid'"></textarea>
+                    <div class="invalid-feedback" th:errors="*{notes}">Error</div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+                <button class="btn btn-ax px-4" type="submit">
+                    <span class="spinner-border spinner-border-sm me-2 d-none" aria-hidden="true"></span>
+                    <span th:text="${editing} ? 'Save changes' : 'Create batch'">Save</span>
+                </button>
+                <a class="btn ax-btn-ghost" th:href="@{/batches}">Cancel</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('supplierId').addEventListener('change', function () {
+            var option = this.options[this.selectedIndex];
+            var country = document.getElementById('countryOfOrigin');
+            if (option && option.dataset.country && country.value.trim() === '') {
+                country.value = option.dataset.country;
+            }
+        });
+    </script>
+</main>
+</body>
+</html>

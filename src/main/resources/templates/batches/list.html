@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head>
+    <title>Import batches | AutoXpress</title>
+</head>
+<body>
+<main class="ax-content">
+    <div class="ax-page-head">
+        <div>
+            <h1>Import batches</h1>
+            <p class="ax-muted mb-0">Each shipment with its freight and customs costs. Receiving a batch adds the stock.</p>
+        </div>
+        <a class="btn btn-ax" th:href="@{/batches/new}"><i class="bi bi-plus-lg me-1"></i>New batch</a>
+    </div>
+
+    <div class="ax-card">
+        <form class="ax-filter" th:action="@{/batches}" method="get">
+            <div class="input-group ax-input">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input class="form-control" type="search" name="q" th:value="${q}" placeholder="Search batch number, supplier or country">
+            </div>
+            <select class="form-select" name="status" aria-label="Status">
+                <option value="all" th:selected="${status == 'all'}">All statuses</option>
+                <option value="DRAFT" th:selected="${status == 'DRAFT'}">Draft</option>
+                <option value="RECEIVED" th:selected="${status == 'RECEIVED'}">Received</option>
+            </select>
+            <button class="btn btn-ax" type="submit">Filter</button>
+            <a class="btn ax-btn-ghost" th:href="@{/batches}">Reset</a>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table ax-table align-middle mb-0" th:unless="${page.empty}">
+                <thead>
+                <tr><th>Batch</th><th>Supplier</th><th>Date</th><th class="text-end">Units</th><th class="text-end">Landed cost (UGX)</th><th class="text-end">Expected profit (UGX)</th><th>Status</th><th class="text-end">Actions</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="b : ${page.content}">
+                    <td><a class="fw-semibold text-decoration-none" th:href="@{/batches/{id}(id=${b['batch_id']})}" th:text="${b['batch_no']}">BATCH</a></td>
+                    <td><span th:text="${b['supplier']}">Supplier</span><br><span class="ax-badge ax-badge-info" th:text="${b['country_of_origin']}">Italy</span></td>
+                    <td th:text="${#dates.format(b['import_date'], 'dd MMM yyyy')}">date</td>
+                    <td class="text-end" th:text="${b['units']}">0</td>
+                    <td class="text-end" th:text="${#numbers.formatDecimal(b['total_landed_cost'], 1, 'COMMA', 0, 'POINT')}">0</td>
+                    <td class="text-end fw-semibold" th:text="${#numbers.formatDecimal(b['expected_profit'], 1, 'COMMA', 0, 'POINT')}">0</td>
+                    <td><span class="ax-badge" th:classappend="${b['status'] == 'RECEIVED'} ? 'ax-badge-success' : 'ax-badge-warning'"
+                              th:text="${b['status'] == 'RECEIVED'} ? 'Received' : 'Draft'">Draft</span></td>
+                    <td class="text-end"><a class="btn btn-sm ax-btn-ghost" th:href="@{/batches/{id}(id=${b['batch_id']})}" title="Open"><i class="bi bi-eye"></i></a></td>
+                </tr>
+                </tbody>
+            </table>
+            <div class="ax-empty" th:if="${page.empty}">
+                <i class="bi bi-truck"></i><p>No batches match your search.</p>
+                <a class="btn btn-ax btn-sm mt-2" th:href="@{/batches/new}">Create a batch</a>
+            </div>
+        </div>
+
+        <div class="ax-card-foot" th:unless="${page.empty}">
+            <span th:text="'Showing ' + ${page.numberOfElements} + ' of ' + ${page.totalElements} + ' batch(es)'">Showing</span>
+            <nav th:replace="~{layout/fragments :: pagination(${page}, '/batches', ${baseQuery})}"></nav>
+        </div>
+    </div>
+</main>
+</body>
+</html>

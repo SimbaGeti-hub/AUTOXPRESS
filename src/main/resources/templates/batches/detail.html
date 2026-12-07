@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head>
+    <title th:text="${batch['batch_no']} + ' | AutoXpress'">Batch | AutoXpress</title>
+</head>
+<body>
+<main class="ax-content">
+    <div class="ax-page-head">
+        <div>
+            <h1 th:text="${batch['batch_no']}">BATCH</h1>
+            <span class="ax-badge" th:classappend="${draft} ? 'ax-badge-warning' : 'ax-badge-success'"
+                  th:text="${draft} ? 'Draft, not in stock yet' : 'Received'">Draft</span>
+            <span class="ax-muted ms-2" th:text="${batch['supplier']} + ' | ' + ${batch['country_of_origin']}">Supplier</span>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a class="btn ax-btn-ghost" th:href="@{/batches}"><i class="bi bi-arrow-left me-1"></i>Back</a>
+            <a class="btn ax-btn-ghost" th:if="${draft}" th:href="@{/batches/{id}/edit(id=${batch['id']})}"><i class="bi bi-pencil me-1"></i>Edit</a>
+            <button type="button" class="btn btn-outline-danger" th:if="${draft}"
+                    th:data-confirm-action="@{/batches/{id}/delete(id=${batch['id']})}"
+                    data-confirm-title="Delete draft batch"
+                    data-confirm-text="Delete this draft batch and all its items? Nothing has entered stock yet."
+                    data-confirm-button="Delete"><i class="bi bi-trash me-1"></i>Delete</button>
+            <button type="button" class="btn btn-ax" th:if="${draft and batch['lines'] > 0}"
+                    th:data-confirm-action="@{/batches/{id}/receive(id=${batch['id']})}"
+                    data-confirm-title="Receive batch"
+                    data-confirm-text="Receiving adds every item to stock and updates average costs and selling prices. This cannot be undone. Continue?"
+                    data-confirm-button="Receive stock" data-confirm-style="btn-success"><i class="bi bi-box-arrow-in-down me-1"></i>Receive stock</button>
+        </div>
+    </div>
+
+    <div class="ax-card mb-3">
+        <div class="row g-0">
+            <div class="col-6 col-md ax-stat"><small>Goods cost</small>
+                <strong th:text="'UGX ' + ${#numbers.formatDecimal(batch['goods_cost'], 1, 'COMMA', 0, 'POINT')}">0</strong></div>
+            <div class="col-6 col-md ax-stat"><small>Freight, customs, other</small>
+                <strong th:text="'UGX ' + ${#numbers.formatDecimal(batch['extra_costs'], 1, 'COMMA', 0, 'POINT')}">0</strong></div>
+            <div class="col-6 col-md ax-stat"><small>Total landed cost</small>
+                <strong th:text="'UGX ' + ${#numbers.formatDecimal(batch['total_landed_cost'], 1, 'COMMA', 0, 'POINT')}">0</strong></div>
+            <div class="col-6 col-md ax-stat"><small>Expected revenue</small>
+                <strong th:text="'UGX ' + ${#numbers.formatDecimal(batch['expected_revenue'], 1, 'COMMA', 0, 'POINT')}">0</strong></div>
+            <div class="col-12 col-md ax-stat"><small>Expected profit</small>
+                <strong class="text-success" th:text="'UGX ' + ${#numbers.formatDecimal(batch['expected_profit'], 1, 'COMMA', 0, 'POINT')}">0</strong></div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-4">
+            <div class="ax-card h-100">
+                <div class="ax-card-head"><h2>Shipment details</h2></div>
+                <dl class="ax-detail p-3 mb-0">
+                    <dt>Import date</dt><dd th:text="${#dates.format(batch['import_date'], 'dd MMM yyyy')}">date</dd>
+                    <dt>Supplier invoice</dt><dd th:text="${batch['invoice_no']} ?: 'Not set'">Invoice</dd>
+                    <dt>Freight</dt><dd th:text="'UGX ' + ${#numbers.formatDecimal(batch['freight_cost'], 1, 'COMMA', 0, 'POINT')}">0</dd>
+                    <dt>Customs</dt><dd th:text="'UGX ' + ${#numbers.formatDecimal(batch['customs_cost'], 1, 'COMMA', 0, 'POINT')}">0</dd>
+                    <dt>Other costs</dt><dd th:text="'UGX ' + ${#numbers.formatDecimal(batch['other_costs'], 1, 'COMMA', 0, 'POINT')}">0</dd>
+                    <dt>Captured by</dt><dd th:text="${batch['created_by_name']}">User</dd>
+                    <dt th:unless="${draft}">Received on</dt><dd th:unless="${draft}" th:text="${#dates.format(batch['received_at'], 'dd MMM yyyy HH:mm')}">date</dd>
+                    <dt>Notes</dt><dd class="mb-0" th:text="${batch['notes']} ?: 'None'">Notes</dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="ax-card">
+                <div class="ax-card-head">
+                    <h2><i class="bi bi-boxes me-2 text-orange"></i>Items</h2>
+                    <span class="ax-badge ax-badge-info" th:text="${#lists.size(items)} + ' line(s)'">0</span>
+                </div>
+                <div class="table-responsive" th:unless="${#lists.isEmpty(items)}">
+                    <table class="table ax-table align-middle mb-0">
+                        <thead><tr><th>Product</th><th class="text-end">Qty</th><th class="text-end">Unit cost</th><th class="text-end">Landed cost</th><th class="text-end">Selling price</th><th class="text-end">Profit each</th><th th:if="${draft}" class="text-end">Actions</th></tr></thead>
+                        <tbody>
+                        <tr th:each="i : ${items}">
+                            <td><span class="fw-semibold" th:text="${i['name']}">Product</span><br>
+                                <small class="ax-muted" th:text="${i['sku']} + (${i['dot_code']} != null ? ' | DOT ' + ${i['dot_code']} : '')">SKU</small></td>
+                            <td class="text-end" th:text="${i['quantity']}">0</td>
+                            <td class="text-end" th:text="${#numbers.formatDecimal(i['unit_cost'], 1, 'COMMA', 0, 'POINT')}">0</td>
+                            <td class="text-end fw-semibold" th:text="${#numbers.formatDecimal(i['landed_unit_cost'], 1, 'COMMA', 0, 'POINT')}">0</td>
+                            <td class="text-end" th:text="${#numbers.formatDecimal(i['resale_price'], 1, 'COMMA', 0, 'POINT')}">0</td>
+                            <td class="text-end text-success" th:text="${#numbers.formatDecimal(i['resale_price'].subtract(i['landed_unit_cost']), 1, 'COMMA', 0, 'POINT')}">0</td>
+                            <td th:if="${draft}" class="text-end">
+                                <button type="button" class="btn btn-sm btn-outline-danger" title="Remove item"
+                                        th:data-confirm-action="@{/batches/{id}/items/{iid}/delete(id=${batch['id']},iid=${i['id']})}"
+                                        data-confirm-title="Remove item"
+                                        th:data-confirm-text="|Remove ${i['name']} from this batch?|"
+                                        data-confirm-button="Remove"><i class="bi bi-trash"></i></button>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="ax-empty" th:if="${#lists.isEmpty(items)}"><i class="bi bi-box-seam"></i><p>No items yet. Add the first one below.</p></div>
+
+                <form class="p-3 border-top" th:if="${draft}" th:action="@{/batches/{id}/items(id=${batch['id']})}" method="post"
+                      th:object="${itemForm}" data-once novalidate>
+                    <div class="ax-form-section mb-2">Add an item</div>
+                    <div class="row g-2">
+                        <div class="col-md-5">
+                            <select class="form-select ax-field" id="productId" th:field="*{productId}"
+                                    th:classappend="${#fields.hasErrors('productId')} ? 'is-invalid'">
+                                <option value="">Choose a product *</option>
+                                <option th:each="p : ${products}" th:value="${p['id']}" th:text="${p['name']} + ' (' + ${p['sku']} + ')'"
+                                        th:data-price="${p['resale_price']}">Product</option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{productId}">Error</div>
+                        </div>
+                        <div class="col-md-2">
+                            <input class="form-control ax-field" type="number" min="1" th:field="*{quantity}" placeholder="Qty *"
+                                   th:classappend="${#fields.hasErrors('quantity')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{quantity}">Error</div>
+                        </div>
+                        <div class="col-md-2">
+                            <input class="form-control ax-field" type="number" min="0" step="500" th:field="*{unitCost}" placeholder="Unit cost *"
+                                   th:classappend="${#fields.hasErrors('unitCost')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{unitCost}">Error</div>
+                        </div>
+                        <div class="col-md-3">
+                            <input class="form-control ax-field" id="resalePrice" type="number" min="0" step="500" th:field="*{resalePrice}" placeholder="Selling price *"
+                                   th:classappend="${#fields.hasErrors('resalePrice')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{resalePrice}">Error</div>
+                        </div>
+                        <div class="col-md-3">
+                            <input class="form-control ax-field" type="text" th:field="*{dotCode}" placeholder="DOT code (tires)" maxlength="10"
+                                   th:classappend="${#fields.hasErrors('dotCode')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{dotCode}">Error</div>
+                        </div>
+                        <div class="col-md-3">
+                            <button class="btn btn-ax w-100" type="submit">
+                                <span class="spinner-border spinner-border-sm me-2 d-none" aria-hidden="true"></span>
+                                <i class="bi bi-plus-lg me-1"></i>Add item
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{layout/fragments :: confirmModal}"></div>
+
+    <script>
+        var productSelect = document.getElementById('productId');
+        if (productSelect) {
+            productSelect.addEventListener('change', function () {
+                var option = this.options[this.selectedIndex];
+                var price = document.getElementById('resalePrice');
+                if (option && option.dataset.price && price.value.trim() === '') {
+                    price.value = Math.round(parseFloat(option.dataset.price));
+                }
+            });
+        }
+    </script>
+</main>
+</body>
+</html>

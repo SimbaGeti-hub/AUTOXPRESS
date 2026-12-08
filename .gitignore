@@ -12,3 +12,4 @@ target/
 uploads/*
 !uploads/.gitkeep
 .DS_Store
+backups/

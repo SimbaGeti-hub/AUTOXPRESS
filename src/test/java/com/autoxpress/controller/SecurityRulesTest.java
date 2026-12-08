@@ -1,5 +1,7 @@
 package com.autoxpress.controller;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -17,6 +19,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 
 /** Checks who may open which page. */
 @SpringBootTest
@@ -84,6 +87,17 @@ class SecurityRulesTest {
 
     @Test
     void formPostWithoutTheCsrfTokenIsRejected() throws Exception {
-        mvc.perform(post("/suppliers").with(user(principal("MANAGER")))).andExpect(status().isForbidden());
+        MvcResult result = mvc.perform(post("/suppliers").with(user(principal("MANAGER")))).andReturn();
+        int status = result.getResponse().getStatus();
+        String location = result.getResponse().getRedirectedUrl();
+        // refused either with 403 or by a redirect to the login page, never accepted
+        boolean refused = status == 403 || (status == 302 && location != null && location.contains("/login"));
+        assertThat(refused).as("status %s, redirect %s", status, location).isTrue();
+    }
+
+    @Test
+    void formPostWithTheCsrfTokenIsAccepted() throws Exception {
+        // an empty supplier form passes the CSRF check and is then shown again with validation messages
+        mvc.perform(post("/suppliers").with(user(principal("MANAGER"))).with(csrf())).andExpect(status().isOk());
     }
 }

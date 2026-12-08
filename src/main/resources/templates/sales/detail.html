@@ -17,6 +17,7 @@
         <div class="d-flex gap-2 no-print">
             <a class="btn ax-btn-ghost" th:href="@{/sales}"><i class="bi bi-arrow-left me-1"></i>Back</a>
             <button type="button" class="btn ax-btn-ghost" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print</button>
+            <a class="btn ax-btn-ghost" target="_blank" th:href="@{/sales/{id}/receipt.pdf(id=${sale['id']})}"><i class="bi bi-file-earmark-pdf me-1"></i>PDF receipt</a>
             <a class="btn btn-ax" th:href="@{/sales/new}"><i class="bi bi-cart-plus me-1"></i>New sale</a>
         </div>
     </div>

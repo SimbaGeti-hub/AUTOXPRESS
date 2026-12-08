@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head>
+    <title>Reports | AutoXpress</title>
+</head>
+<body>
+<main class="ax-content">
+    <div class="ax-page-head">
+        <div>
+            <h1>Reports</h1>
+            <p class="ax-muted mb-0">Live figures from the database. Download any report as an Excel file.</p>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-3">
+            <div class="ax-card">
+                <div class="ax-card-head"><h2>Choose a report</h2></div>
+                <div class="list-group list-group-flush ax-report-list">
+                    <a class="list-group-item list-group-item-action" th:each="d : ${catalog}"
+                       th:classappend="${d.key == def.key} ? 'active'"
+                       th:href="@{/reports(r=${d.key},from=${from},to=${to})}">
+                        <small class="d-block text-uppercase ax-report-group" th:text="${d.group}">Group</small>
+                        <span th:text="${d.title}">Report</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+            <div class="ax-card">
+                <div class="ax-card-head">
+                    <div>
+                        <h2 th:text="${def.title}">Report</h2>
+                        <small class="ax-muted" th:text="${def.description}">Description</small>
+                    </div>
+                    <a class="btn btn-ax" th:href="@{/reports/export(r=${def.key},from=${from},to=${to})}">
+                        <i class="bi bi-file-earmark-excel me-1"></i>Download Excel</a>
+                </div>
+
+                <form class="ax-filter" th:if="${def.dated}" th:action="@{/reports}" method="get">
+                    <input type="hidden" name="r" th:value="${def.key}">
+                    <label class="ax-muted small" for="from">From</label>
+                    <input class="form-control ax-field" style="max-width: 170px" id="from" type="date" name="from" th:value="${from}">
+                    <label class="ax-muted small" for="to">To</label>
+                    <input class="form-control ax-field" style="max-width: 170px" id="to" type="date" name="to" th:value="${to}">
+                    <button class="btn btn-ax" type="submit">Apply</button>
+                </form>
+
+                <div class="table-responsive" th:unless="${#lists.isEmpty(rows)}">
+                    <table class="table ax-table align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th th:each="c : ${def.columns}" th:text="${c.label}"
+                                th:classappend="${c.type != 't' and c.type != 'd'} ? 'text-end'">Column</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="row : ${rows}">
+                            <td th:each="c : ${def.columns}" th:classappend="${c.type != 't' and c.type != 'd'} ? 'text-end'">
+                                <th:block th:with="v=${row[c.name]}">
+                                    <span th:if="${v == null}" class="ax-muted">-</span>
+                                    <span th:if="${v != null and c.type == 'd'}" th:text="${#dates.format(v, 'dd MMM yyyy')}">date</span>
+                                    <span th:if="${v != null and (c.type == 'm' or c.type == 'n' or c.type == 'q')}"
+                                          th:text="${#numbers.formatDecimal(v, 1, 'COMMA', 0, 'POINT')}">0</span>
+                                    <span th:if="${v != null and c.type == 'p'}"
+                                          th:text="${#numbers.formatDecimal(v, 1, 'COMMA', 1, 'POINT')} + '%'">0%</span>
+                                    <span th:if="${v != null and c.type == 't'}" th:text="${#strings.replace(v, '_', ' ')}">text</span>
+                                </th:block>
+                            </td>
+                        </tr>
+                        </tbody>
+                        <tfoot th:if="${totals != null}">
+                        <tr class="fw-bold">
+                            <td th:each="c, st : ${def.columns}" th:classappend="${st.index > 0} ? 'text-end'"
+                                th:text="${st.first ? 'Total' : (totals.containsKey(c.name) ? #numbers.formatDecimal(totals[c.name], 1, 'COMMA', 0, 'POINT') : '')}">Total</td>
+                        </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                <div class="ax-empty" th:if="${#lists.isEmpty(rows)}"><i class="bi bi-bar-chart-line"></i><p>No data for this report yet.</p></div>
+
+                <div class="ax-card-foot">
+                    <span th:text="${rowCount} + ' row(s)'">0 rows</span>
+                    <span th:if="${rowCount > previewLimit}" th:text="'Showing the first ' + ${previewLimit} + '. The Excel file has everything.'">Limit</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

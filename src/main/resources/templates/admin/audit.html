@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head>
+    <title>Audit log | AutoXpress</title>
+</head>
+<body>
+<main class="ax-content">
+    <div class="ax-page-head">
+        <div>
+            <h1>Audit log</h1>
+            <p class="ax-muted mb-0">Who did what, when and from where. Records cannot be edited.</p>
+        </div>
+    </div>
+
+    <div class="ax-card">
+        <form class="ax-filter" th:action="@{/admin/audit}" method="get">
+            <div class="input-group ax-input">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input class="form-control" type="search" name="q" th:value="${q}" placeholder="Search user, action or record type">
+            </div>
+            <select class="form-select" name="action" aria-label="Action">
+                <option value="all">All actions</option>
+                <option th:each="a : ${actions}" th:value="${a}" th:text="${#strings.replace(a, '_', ' ')}" th:selected="${a == action}">Action</option>
+            </select>
+            <input class="form-control ax-field" style="max-width: 160px" type="date" name="from" th:value="${from}" aria-label="From date">
+            <input class="form-control ax-field" style="max-width: 160px" type="date" name="to" th:value="${to}" aria-label="To date">
+            <button class="btn btn-ax" type="submit">Filter</button>
+            <a class="btn ax-btn-ghost" th:href="@{/admin/audit}">Reset</a>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table ax-table align-middle mb-0" th:unless="${page.empty}">
+                <thead><tr><th>When</th><th>User</th><th>Action</th><th>Record</th><th>Details</th><th>IP</th></tr></thead>
+                <tbody>
+                <tr th:each="a : ${page.content}">
+                    <td class="text-nowrap" th:text="${#dates.format(a['created_at'], 'dd MMM yyyy HH:mm:ss')}">date</td>
+                    <td th:text="${a['username']} ?: 'System'">user</td>
+                    <td><span class="ax-badge"
+                              th:classappend="${#strings.contains(a['action'], 'FAILED') or #strings.contains(a['action'], 'LOCKED') or #strings.contains(a['action'], 'CANCEL')} ? 'ax-badge-danger' : (${#strings.contains(a['action'], 'PRICE') or #strings.contains(a['action'], 'RESET') or #strings.contains(a['action'], 'ADJUSTMENT')} ? 'ax-badge-warning' : 'ax-badge-info')"
+                              th:text="${#strings.replace(a['action'], '_', ' ')}">ACTION</span></td>
+                    <td th:text="${a['entity']} != null ? ${a['entity']} + (${a['entity_id']} != null ? ' #' + ${a['entity_id']} : '') : ''">record</td>
+                    <td><code class="small" th:if="${a['details'] != null and a['details'] != '{}'}"
+                              th:title="${a['details']}" th:text="${#strings.abbreviate(a['details'], 80)}">{}</code></td>
+                    <td class="small ax-muted" th:text="${a['ip_address']}">ip</td>
+                </tr>
+                </tbody>
+            </table>
+            <div class="ax-empty" th:if="${page.empty}"><i class="bi bi-shield-check"></i><p>No log entries match your search.</p></div>
+        </div>
+
+        <div class="ax-card-foot" th:unless="${page.empty}">
+            <span th:text="'Showing ' + ${page.numberOfElements} + ' of ' + ${page.totalElements} + ' entries'">Showing</span>
+            <nav th:replace="~{layout/fragments :: pagination(${page}, '/admin/audit', ${baseQuery})}"></nav>
+        </div>
+    </div>
+</main>
+</body>
+</html>

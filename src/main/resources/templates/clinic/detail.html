@@ -16,6 +16,7 @@
         <div class="d-flex gap-2 flex-wrap no-print">
             <a class="btn ax-btn-ghost" th:href="@{/clinic}"><i class="bi bi-arrow-left me-1"></i>Back</a>
             <button type="button" class="btn ax-btn-ghost" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print</button>
+            <a class="btn ax-btn-ghost" target="_blank" th:href="@{/clinic/{id}/receipt.pdf(id=${job['id']})}"><i class="bi bi-file-earmark-pdf me-1"></i>PDF job card</a>
             <button type="button" class="btn btn-outline-primary" th:if="${canStart}"
                     th:data-confirm-action="@{/clinic/{id}/start(id=${job['id']})}"
                     data-confirm-title="Start job" data-confirm-text="Mark this job as in progress?"

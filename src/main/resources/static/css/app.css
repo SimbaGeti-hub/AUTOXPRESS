@@ -216,3 +216,8 @@ h1, h2, h3 { letter-spacing: -.01em; }
   .ax-main { margin-left: 0; }
   .ax-content { padding: 0; }
 }
+
+.ax-report-list .list-group-item { background: transparent; color: var(--ax-text); border-color: var(--ax-border); }
+.ax-report-list .list-group-item:hover { background: var(--ax-hover); }
+.ax-report-list .list-group-item.active { background: rgba(249, 115, 22, .14); border-color: var(--ax-border); border-left: 4px solid var(--ax-orange); color: var(--ax-text); }
+.ax-report-group { font-size: .64rem; letter-spacing: .08em; color: var(--ax-muted); }

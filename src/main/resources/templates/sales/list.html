@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head>
+    <title>Sales | AutoXpress</title>
+</head>
+<body>
+<main class="ax-content">
+    <div class="ax-page-head">
+        <div>
+            <h1>Sales</h1>
+            <p class="ax-muted mb-0">Every receipt, cash and deferred.</p>
+        </div>
+        <a class="btn btn-ax" th:href="@{/sales/new}"><i class="bi bi-cart-plus me-1"></i>New sale</a>
+    </div>
+
+    <div class="ax-card">
+        <form class="ax-filter" th:action="@{/sales}" method="get">
+            <div class="input-group ax-input">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input class="form-control" type="search" name="q" th:value="${q}" placeholder="Search receipt number or customer">
+            </div>
+            <select class="form-select" name="type" aria-label="Payment type">
+                <option value="all" th:selected="${type == 'all'}">All payment types</option>
+                <option value="CASH" th:selected="${type == 'CASH'}">Cash</option>
+                <option value="DEFERRED" th:selected="${type == 'DEFERRED'}">Deferred</option>
+            </select>
+            <select class="form-select" name="status" aria-label="Status">
+                <option value="all" th:selected="${status == 'all'}">All statuses</option>
+                <option value="COMPLETED" th:selected="${status == 'COMPLETED'}">Completed</option>
+                <option value="CANCELLED" th:selected="${status == 'CANCELLED'}">Cancelled</option>
+            </select>
+            <button class="btn btn-ax" type="submit">Filter</button>
+            <a class="btn ax-btn-ghost" th:href="@{/sales}">Reset</a>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table ax-table align-middle mb-0" th:unless="${page.empty}">
+                <thead>
+                <tr><th>Receipt</th><th>Date</th><th>Customer</th><th>Type</th><th class="text-end">Total (UGX)</th><th class="text-end">Balance (UGX)</th><th>Status</th><th class="text-end">Open</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="s : ${page.content}">
+                    <td><a class="fw-semibold text-decoration-none" th:href="@{/sales/{id}(id=${s['id']})}" th:text="${s['receipt_no']}">RCT</a><br>
+                        <small class="ax-muted" th:text="${s['cashier']}">cashier</small></td>
+                    <td th:text="${#dates.format(s['sale_date'], 'dd MMM yyyy HH:mm')}">date</td>
+                    <td th:text="${s['customer_name']}">Customer</td>
+                    <td><span class="ax-badge" th:classappend="${s['payment_type'] == 'CASH'} ? 'ax-badge-success' : 'ax-badge-info'"
+                              th:text="${s['payment_type'] == 'CASH'} ? 'Cash' : 'Deferred'">Cash</span></td>
+                    <td class="text-end fw-semibold" th:text="${#numbers.formatDecimal(s['total'], 1, 'COMMA', 0, 'POINT')}">0</td>
+                    <td class="text-end" th:text="${s['status'] == 'CANCELLED'} ? '0' : ${#numbers.formatDecimal(s['balance'], 1, 'COMMA', 0, 'POINT')}">0</td>
+                    <td><span class="ax-badge" th:classappend="${s['status'] == 'COMPLETED'} ? 'ax-badge-success' : 'ax-badge-danger'"
+                              th:text="${s['status'] == 'COMPLETED'} ? 'Completed' : 'Cancelled'">Completed</span></td>
+                    <td class="text-end"><a class="btn btn-sm ax-btn-ghost" th:href="@{/sales/{id}(id=${s['id']})}" title="Open"><i class="bi bi-eye"></i></a></td>
+                </tr>
+                </tbody>
+            </table>
+            <div class="ax-empty" th:if="${page.empty}">
+                <i class="bi bi-receipt"></i><p>No sales match your search.</p>
+                <a class="btn btn-ax btn-sm mt-2" th:href="@{/sales/new}">Make a sale</a>
+            </div>
+        </div>
+
+        <div class="ax-card-foot" th:unless="${page.empty}">
+            <span th:text="'Showing ' + ${page.numberOfElements} + ' of ' + ${page.totalElements} + ' sale(s)'">Showing</span>
+            <nav th:replace="~{layout/fragments :: pagination(${page}, '/sales', ${baseQuery})}"></nav>
+        </div>
+    </div>
+</main>
+</body>
+</html>

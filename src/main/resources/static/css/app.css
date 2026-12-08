@@ -207,3 +207,12 @@ h1, h2, h3 { letter-spacing: -.01em; }
 .ax-signout { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border: 0; border-radius: 10px; background: rgba(239, 68, 68, .14); color: #FCA5A5; font-weight: 600; }
 .ax-signout:hover { background: rgba(239, 68, 68, .26); color: #fff; }
 .ax-signout i { width: 22px; text-align: center; font-size: 1.1rem; }
+
+.ax-pos-list { max-height: 560px; overflow-y: auto; }
+.ax-summary { background: var(--ax-hover); }
+.ax-btn-ghost.active { background: var(--ax-orange); border-color: var(--ax-orange); color: #fff; }
+@media print {
+  .ax-sidebar, .ax-topbar, .no-print, .toast-container { display: none !important; }
+  .ax-main { margin-left: 0; }
+  .ax-content { padding: 0; }
+}

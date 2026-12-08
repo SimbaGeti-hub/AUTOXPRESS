@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head>
+    <title>New sale | AutoXpress</title>
+</head>
+<body>
+<main class="ax-content">
+    <div class="ax-page-head">
+        <div>
+            <h1>New sale</h1>
+            <p class="ax-muted mb-0">Search a product, add it to the cart, then choose how the customer pays.</p>
+        </div>
+        <a class="btn ax-btn-ghost" th:href="@{/sales}"><i class="bi bi-arrow-left me-1"></i>Back to sales</a>
+    </div>
+
+    <form id="saleForm" th:action="@{/sales}" method="post" th:object="${form}" data-once novalidate>
+        <input type="hidden" th:field="*{itemsJson}">
+        <input type="hidden" th:field="*{token}">
+        <div class="row g-3">
+            <div class="col-xl-7">
+                <div class="ax-card">
+                    <div class="ax-card-head"><h2><i class="bi bi-search me-2 text-orange"></i>Products</h2></div>
+                    <div class="p-3 border-bottom">
+                        <input class="form-control ax-field" id="productSearch" type="search" autocomplete="off"
+                               placeholder="Search by name, SKU or tire size" autofocus>
+                    </div>
+                    <div class="table-responsive ax-pos-list">
+                        <table class="table ax-table align-middle mb-0">
+                            <thead><tr><th>Product</th><th class="text-end">In stock</th><th class="text-end">Price (UGX)</th><th></th></tr></thead>
+                            <tbody id="productBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-5">
+                <div class="ax-card">
+                    <div class="ax-card-head"><h2><i class="bi bi-cart3 me-2 text-orange"></i>Cart</h2></div>
+                    <div class="table-responsive">
+                        <table class="table ax-table align-middle mb-0">
+                            <thead><tr><th>Item</th><th>Qty</th><th class="text-end">Price</th><th class="text-end">Total</th><th></th></tr></thead>
+                            <tbody id="cartBody"></tbody>
+                        </table>
+                    </div>
+                    <div class="ax-empty" id="cartEmpty"><i class="bi bi-cart"></i><p>The cart is empty. Add products from the list.</p></div>
+                    <div class="px-3 pt-2 text-danger small" th:if="${#fields.hasErrors('itemsJson')}" th:errors="*{itemsJson}">Error</div>
+
+                    <div class="p-3 border-top">
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <label class="form-label" for="paymentType">Payment type</label>
+                                <select class="form-select ax-field" id="paymentType" th:field="*{paymentType}">
+                                    <option value="CASH">Cash, paid in full now</option>
+                                    <option value="DEFERRED">Deferred, on credit</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="paymentMethod">Payment method</label>
+                                <select class="form-select ax-field" id="paymentMethod" th:field="*{paymentMethod}">
+                                    <option value="CASH">Cash</option>
+                                    <option value="MOBILE_MONEY">Mobile money</option>
+                                    <option value="BANK">Bank</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="customerId">Customer</label>
+                                <select class="form-select ax-field" id="customerId" th:field="*{customerId}">
+                                    <option value="">Walk in customer</option>
+                                    <option th:each="c : ${customers}" th:value="${c['id']}" th:text="${c['name'] + ' (' + c['phone'] + ')'}">Customer</option>
+                                </select>
+                                <div class="mt-1" id="creditInfo"></div>
+                            </div>
+                            <div class="col-12 d-none" id="deferredBox">
+                                <div class="row g-2">
+                                    <div class="col-md-6">
+                                        <label class="form-label" for="dueDate">Due date</label>
+                                        <input class="form-control ax-field" id="dueDate" type="date" th:field="*{dueDate}">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label" for="initialPayment">First payment (UGX)</label>
+                                        <input class="form-control ax-field" id="initialPayment" type="number" min="0" step="1000" th:field="*{initialPayment}">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="discount">Discount (UGX)</label>
+                                <input class="form-control ax-field" id="discount" type="number" min="0" step="500" th:field="*{discount}">
+                                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('discount')}" th:errors="*{discount}">Error</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="notes">Notes</label>
+                                <input class="form-control ax-field" id="notes" type="text" maxlength="500" th:field="*{notes}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-3 border-top ax-summary">
+                        <div class="d-flex justify-content-between"><span class="ax-muted">Subtotal</span><span id="sumSub">0</span></div>
+                        <div class="d-flex justify-content-between"><span class="ax-muted">Discount</span><span id="sumDisc">0</span></div>
+                        <div class="d-flex justify-content-between fs-5 fw-bold"><span>Total (UGX)</span><span id="sumTotal">0</span></div>
+                        <div class="d-flex justify-content-between"><span class="ax-muted">Paid now</span><span id="sumPaid">0</span></div>
+                        <div class="d-flex justify-content-between"><span class="ax-muted">On credit</span><span id="sumCredit">0</span></div>
+                        <button class="btn btn-ax w-100 mt-3" type="submit">
+                            <span class="spinner-border spinner-border-sm me-2 d-none" aria-hidden="true"></span>
+                            <span><i class="bi bi-check2-circle me-1"></i>Complete sale</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <script th:inline="javascript">
+    (function () {
+        var products = /*[[${products}]]*/ [];
+        var customers = /*[[${customers}]]*/ [];
+        var canEditPrice = /*[[${canEditPrice}]]*/ false;
+        var cart = [];
+        var byId = {};
+        var customerById = {};
+        products.forEach(function (p) { byId[p.id] = p; });
+        customers.forEach(function (c) { customerById[c.id] = c; });
+
+        var typeSelect = document.getElementById('paymentType');
+        var customerSelect = document.getElementById('customerId');
+        var dueInput = document.getElementById('dueDate');
+        var itemsInput = document.getElementById('itemsJson');
+
+        function money(n) {
+            return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        }
+        function num(id) {
+            var v = parseFloat(document.getElementById(id).value);
+            return isNaN(v) ? 0 : v;
+        }
+        function el(tag, cls, text) {
+            var e = document.createElement(tag);
+            if (cls) { e.className = cls; }
+            if (text !== undefined) { e.textContent = text; }
+            return e;
+        }
+
+        function renderProducts() {
+            var term = document.getElementById('productSearch').value.trim().toLowerCase();
+            var body = document.getElementById('productBody');
+            body.innerHTML = '';
+            var shown = 0;
+            products.forEach(function (p) {
+                var hay = (p.name + ' ' + p.sku + ' ' + p.tire_size).toLowerCase();
+                if (term && hay.indexOf(term) === -1) { return; }
+                if (shown >= 25) { return; }
+                shown++;
+                var tr = el('tr');
+                var first = el('td');
+                first.appendChild(el('div', 'fw-semibold', p.name));
+                first.appendChild(el('small', 'ax-muted', p.sku + (p.tire_size ? ' | ' + p.tire_size : '')));
+                tr.appendChild(first);
+                var stock = el('td', 'text-end');
+                stock.appendChild(el('span', 'ax-badge ' + (p.stock === 0 ? 'ax-badge-danger' : 'ax-badge-success'), String(p.stock)));
+                tr.appendChild(stock);
+                tr.appendChild(el('td', 'text-end', money(p.price)));
+                var action = el('td', 'text-end');
+                var add = el('button', 'btn btn-sm btn-ax');
+                add.type = 'button';
+                add.innerHTML = '<i class="bi bi-plus-lg"></i>';
+                add.disabled = p.stock < 1;
+                add.addEventListener('click', function () { addToCart(p.id); });
+                action.appendChild(add);
+                tr.appendChild(action);
+                body.appendChild(tr);
+            });
+            if (shown === 0) {
+                var row = el('tr');
+                var cell = el('td', 'text-center ax-muted py-4', 'No products match.');
+                cell.colSpan = 4;
+                row.appendChild(cell);
+                body.appendChild(row);
+            }
+        }
+
+        function addToCart(id) {
+            var p = byId[id];
+            var line = cart.filter(function (i) { return i.id === id; })[0];
+            if (line) {
+                if (line.qty < p.stock) { line.qty++; }
+            } else {
+                cart.push({ id: id, qty: 1, price: p.price });
+            }
+            renderCart();
+        }
+
+        function renderCart() {
+            var body = document.getElementById('cartBody');
+            body.innerHTML = '';
+            document.getElementById('cartEmpty').classList.toggle('d-none', cart.length > 0);
+            cart.forEach(function (line, index) {
+                var p = byId[line.id];
+                var tr = el('tr');
+                var name = el('td');
+                name.appendChild(el('div', 'fw-semibold small', p.name));
+                name.appendChild(el('small', 'ax-muted', 'In stock: ' + p.stock));
+                tr.appendChild(name);
+
+                var qtyCell = el('td');
+                var qty = el('input', 'form-control form-control-sm ax-field');
+                qty.type = 'number';
+                qty.min = 1;
+                qty.max = p.stock;
+                qty.value = line.qty;
+                qty.style.width = '76px';
+                qty.addEventListener('input', function () {
+                    var v = parseInt(qty.value, 10);
+                    if (isNaN(v) || v < 1) { v = 1; }
+                    if (v > p.stock) { v = p.stock; qty.value = v; }
+                    line.qty = v;
+                    updateTotals();
+                });
+                qtyCell.appendChild(qty);
+                tr.appendChild(qtyCell);
+
+                var priceCell = el('td', 'text-end');
+                if (canEditPrice) {
+                    var price = el('input', 'form-control form-control-sm ax-field text-end');
+                    price.type = 'number';
+                    price.min = 0;
+                    price.step = 500;
+                    price.value = line.price;
+                    price.style.width = '104px';
+                    price.addEventListener('input', function () {
+                        var v = parseFloat(price.value);
+                        line.price = isNaN(v) || v < 0 ? 0 : v;
+                        updateTotals();
+                    });
+                    priceCell.appendChild(price);
+                } else {
+                    priceCell.textContent = money(line.price);
+                }
+                tr.appendChild(priceCell);
+
+                line.cell = el('td', 'text-end fw-semibold', '0');
+                tr.appendChild(line.cell);
+
+                var removeCell = el('td', 'text-end');
+                var remove = el('button', 'btn btn-sm btn-outline-danger');
+                remove.type = 'button';
+                remove.innerHTML = '<i class="bi bi-x-lg"></i>';
+                remove.addEventListener('click', function () { cart.splice(index, 1); renderCart(); });
+                removeCell.appendChild(remove);
+                tr.appendChild(removeCell);
+                body.appendChild(tr);
+            });
+            updateTotals();
+        }
+
+        function updateTotals() {
+            var sub = 0;
+            cart.forEach(function (line) {
+                var t = line.qty * line.price;
+                sub += t;
+                if (line.cell) { line.cell.textContent = money(t); }
+            });
+            var disc = num('discount');
+            var total = Math.max(sub - disc, 0);
+            var deferred = typeSelect.value === 'DEFERRED';
+            var paid = deferred ? Math.min(num('initialPayment'), total) : total;
+            var credit = total - paid;
+            document.getElementById('sumSub').textContent = money(sub);
+            document.getElementById('sumDisc').textContent = money(disc);
+            document.getElementById('sumTotal').textContent = money(total);
+            document.getElementById('sumPaid').textContent = money(paid);
+            document.getElementById('sumCredit').textContent = money(credit);
+
+            var info = document.getElementById('creditInfo');
+            if (deferred) {
+                var c = customerById[customerSelect.value];
+                if (c) {
+                    var avail = Math.max(c.credit_limit - c.owed, 0);
+                    info.textContent = 'Credit limit UGX ' + money(c.credit_limit) + ', owes UGX ' + money(c.owed) + ', available UGX ' + money(avail);
+                    info.className = 'small ' + (credit > avail ? 'text-danger' : 'ax-muted');
+                } else {
+                    info.textContent = 'Choose the customer for a credit sale.';
+                    info.className = 'small text-danger';
+                }
+            } else {
+                info.textContent = '';
+            }
+        }
+
+        function pad(n) { return n < 10 ? '0' + n : String(n); }
+
+        function syncType() {
+            var deferred = typeSelect.value === 'DEFERRED';
+            document.getElementById('deferredBox').classList.toggle('d-none', deferred === false);
+            if (deferred && dueInput.value === '') {
+                var d = new Date();
+                d.setDate(d.getDate() + 30);
+                dueInput.value = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+            }
+            updateTotals();
+        }
+
+        try {
+            var saved = JSON.parse(itemsInput.value || '[]');
+            saved.forEach(function (s) {
+                var p = byId[s.product_id];
+                if (p) {
+                    cart.push({ id: p.id, qty: Math.max(Math.min(s.quantity, p.stock), 1), price: s.unit_price !== undefined ? s.unit_price : p.price });
+                }
+            });
+        } catch (e) {
+            cart = [];
+        }
+
+        document.getElementById('productSearch').addEventListener('input', renderProducts);
+        typeSelect.addEventListener('change', syncType);
+        customerSelect.addEventListener('change', updateTotals);
+        document.getElementById('discount').addEventListener('input', updateTotals);
+        document.getElementById('initialPayment').addEventListener('input', updateTotals);
+
+        document.getElementById('saleForm').addEventListener('submit', function (e) {
+            if (cart.length === 0) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                var empty = document.getElementById('cartEmpty');
+                empty.classList.remove('d-none');
+                empty.classList.add('text-danger');
+                return;
+            }
+            itemsInput.value = JSON.stringify(cart.map(function (line) {
+                var o = { product_id: line.id, quantity: line.qty };
+                if (canEditPrice) { o.unit_price = line.price; }
+                return o;
+            }));
+        });
+
+        renderProducts();
+        renderCart();
+        syncType();
+    })();
+    </script>
+</main>
+</body>
+</html>

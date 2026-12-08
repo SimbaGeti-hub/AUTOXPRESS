@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head>
+    <title th:text="${sale['receipt_no']} + ' | AutoXpress'">Receipt | AutoXpress</title>
+</head>
+<body>
+<main class="ax-content">
+    <div class="ax-page-head">
+        <div>
+            <h1 th:text="${sale['receipt_no']}">RCT</h1>
+            <span class="ax-badge" th:classappend="${sale['status'] == 'COMPLETED'} ? 'ax-badge-success' : 'ax-badge-danger'"
+                  th:text="${sale['status'] == 'COMPLETED'} ? 'Completed' : 'Cancelled'">Completed</span>
+            <span class="ax-badge" th:classappend="${sale['payment_type'] == 'CASH'} ? 'ax-badge-success' : 'ax-badge-info'"
+                  th:text="${sale['payment_type'] == 'CASH'} ? 'Cash' : 'Deferred'">Cash</span>
+        </div>
+        <div class="d-flex gap-2 no-print">
+            <a class="btn ax-btn-ghost" th:href="@{/sales}"><i class="bi bi-arrow-left me-1"></i>Back</a>
+            <button type="button" class="btn ax-btn-ghost" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print</button>
+            <a class="btn btn-ax" th:href="@{/sales/new}"><i class="bi bi-cart-plus me-1"></i>New sale</a>
+        </div>
+    </div>
+
+    <div class="ax-card mb-3">
+        <div class="row g-0">
+            <div class="col-6 col-md-3 ax-stat"><small>Total</small>
+                <strong th:text="'UGX ' + ${#numbers.formatDecimal(sale['total'], 1, 'COMMA', 0, 'POINT')}">0</strong></div>
+            <div class="col-6 col-md-3 ax-stat"><small>Paid</small>
+                <strong class="text-success" th:text="'UGX ' + ${#numbers.formatDecimal(sale['amount_paid'], 1, 'COMMA', 0, 'POINT')}">0</strong></div>
+            <div class="col-6 col-md-3 ax-stat"><small>Balance</small>
+                <strong class="text-danger" th:text="${sale['status'] == 'CANCELLED'} ? 'UGX 0' : 'UGX ' + ${#numbers.formatDecimal(sale['balance'], 1, 'COMMA', 0, 'POINT')}">0</strong></div>
+            <div class="col-6 col-md-3 ax-stat"><small>Due date</small>
+                <strong th:text="${sale['due_date'] != null} ? ${#dates.format(sale['due_date'], 'dd MMM yyyy')} : 'Not applicable'">date</strong></div>
+        </div>
+    </div>
+
+    <div class="alert alert-warning ax-alert" th:if="${sale['status'] == 'CANCELLED' and sale['amount_paid'].signum() > 0}">
+        <i class="bi bi-cash-coin me-2"></i>This sale was cancelled after payment. Refund
+        <strong th:text="'UGX ' + ${#numbers.formatDecimal(sale['amount_paid'], 1, 'COMMA', 0, 'POINT')}">0</strong> to the customer.
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-4">
+            <div class="ax-card h-100">
+                <div class="ax-card-head"><h2>Sale details</h2></div>
+                <dl class="ax-detail p-3 mb-0">
+                    <dt>Date</dt><dd th:text="${#dates.format(sale['sale_date'], 'dd MMM yyyy HH:mm')}">date</dd>
+                    <dt>Customer</dt>
+                    <dd><a th:if="${sale['customer_id'] != null}" th:href="@{/customers/{id}(id=${sale['customer_id']})}" th:text="${sale['customer_name']}">Customer</a>
+                        <span th:unless="${sale['customer_id'] != null}" th:text="${sale['customer_name']}">Walk in</span></dd>
+                    <dt>Served by</dt><dd th:text="${sale['cashier']}">Cashier</dd>
+                    <dt>Notes</dt><dd class="mb-0" th:text="${sale['notes']} ?: 'None'">Notes</dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="ax-card mb-3">
+                <div class="ax-card-head"><h2><i class="bi bi-bag me-2 text-orange"></i>Items</h2></div>
+                <div class="table-responsive">
+                    <table class="table ax-table align-middle mb-0">
+                        <thead><tr><th>Product</th><th class="text-end">Qty</th><th class="text-end">Price</th><th class="text-end">Total</th></tr></thead>
+                        <tbody>
+                        <tr th:each="i : ${items}">
+                            <td><span class="fw-semibold" th:text="${i['name']}">Product</span><br><small class="ax-muted" th:text="${i['sku']}">SKU</small></td>
+                            <td class="text-end" th:text="${i['quantity']}">0</td>
+                            <td class="text-end" th:text="${#numbers.formatDecimal(i['unit_price'], 1, 'COMMA', 0, 'POINT')}">0</td>
+                            <td class="text-end fw-semibold" th:text="${#numbers.formatDecimal(i['line_total'], 1, 'COMMA', 0, 'POINT')}">0</td>
+                        </tr>
+                        </tbody>
+                        <tfoot>
+                        <tr><td colspan="3" class="text-end ax-muted">Subtotal</td><td class="text-end" th:text="${#numbers.formatDecimal(sale['subtotal'], 1, 'COMMA', 0, 'POINT')}">0</td></tr>
+                        <tr><td colspan="3" class="text-end ax-muted">Discount</td><td class="text-end" th:text="${#numbers.formatDecimal(sale['discount'], 1, 'COMMA', 0, 'POINT')}">0</td></tr>
+                        <tr><td colspan="3" class="text-end fw-bold">Total</td><td class="text-end fw-bold" th:text="${#numbers.formatDecimal(sale['total'], 1, 'COMMA', 0, 'POINT')}">0</td></tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <div class="ax-card mb-3">
+                <div class="ax-card-head"><h2><i class="bi bi-wallet2 me-2 text-success"></i>Payments</h2></div>
+                <div class="table-responsive" th:unless="${#lists.isEmpty(payments)}">
+                    <table class="table ax-table align-middle mb-0">
+                        <thead><tr><th>Date</th><th>Method</th><th>Reference</th><th>Received by</th><th class="text-end">Amount</th></tr></thead>
+                        <tbody>
+                        <tr th:each="p : ${payments}">
+                            <td th:text="${#dates.format(p['paid_at'], 'dd MMM yyyy HH:mm')}">date</td>
+                            <td th:text="${#strings.replace(p['method'], '_', ' ')}">CASH</td>
+                            <td th:text="${p['reference']}">ref</td>
+                            <td th:text="${p['received_by']}">user</td>
+                            <td class="text-end fw-semibold" th:text="${#numbers.formatDecimal(p['amount'], 1, 'COMMA', 0, 'POINT')}">0</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="ax-empty" th:if="${#lists.isEmpty(payments)}"><i class="bi bi-wallet2"></i><p>No payment recorded yet.</p></div>
+
+                <form class="p-3 border-top no-print" th:if="${canPay}" th:action="@{/sales/{id}/payments(id=${sale['id']})}"
+                      method="post" th:object="${paymentForm}" data-once novalidate>
+                    <div class="ax-form-section mb-2">Record a payment</div>
+                    <div class="row g-2">
+                        <div class="col-md-3"><input class="form-control ax-field" type="number" min="1" step="1000" th:field="*{amount}" placeholder="Amount *"></div>
+                        <div class="col-md-3">
+                            <select class="form-select ax-field" th:field="*{method}">
+                                <option value="CASH">Cash</option>
+                                <option value="MOBILE_MONEY">Mobile money</option>
+                                <option value="BANK">Bank</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3"><input class="form-control ax-field" type="text" maxlength="80" th:field="*{reference}" placeholder="Reference"></div>
+                        <div class="col-md-3">
+                            <button class="btn btn-ax w-100" type="submit">
+                                <span class="spinner-border spinner-border-sm me-2 d-none" aria-hidden="true"></span>Record
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="ax-card no-print" sec:authorize="hasAnyRole('ADMIN','MANAGER')" th:if="${sale['status'] == 'COMPLETED'}">
+                <div class="ax-card-head"><h2><i class="bi bi-x-octagon me-2 text-danger"></i>Cancel this sale</h2></div>
+                <form class="p-3" th:action="@{/sales/{id}/cancel(id=${sale['id']})}" method="post" data-once
+                      onsubmit="return confirm('Cancel this sale and return the stock?');">
+                    <div class="row g-2">
+                        <div class="col-md-8"><input class="form-control ax-field" type="text" name="reason" maxlength="200" placeholder="Reason for cancelling *" required></div>
+                        <div class="col-md-4">
+                            <button class="btn btn-outline-danger w-100" type="submit">
+                                <span class="spinner-border spinner-border-sm me-2 d-none" aria-hidden="true"></span>Cancel sale
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

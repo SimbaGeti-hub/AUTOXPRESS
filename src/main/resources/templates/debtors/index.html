@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head>
+    <title>Debtors | AutoXpress</title>
+</head>
+<body>
+<main class="ax-content">
+    <div class="ax-page-head">
+        <div>
+            <h1>Debtors</h1>
+            <p class="ax-muted mb-0">Customers who owe money, and how old each unpaid invoice is.</p>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-4"><div class="ax-kpi"><div class="ax-kpi-icon ax-tone-orange"><i class="bi bi-hourglass-split"></i></div>
+            <div><span class="ax-kpi-label">Total owed</span><strong class="ax-kpi-value" th:text="'UGX ' + ${#numbers.formatDecimal(totals['owed'], 1, 'COMMA', 0, 'POINT')}">0</strong></div></div></div>
+        <div class="col-md-4"><div class="ax-kpi"><div class="ax-kpi-icon ax-tone-red"><i class="bi bi-exclamation-triangle"></i></div>
+            <div><span class="ax-kpi-label">Overdue</span><strong class="ax-kpi-value" th:text="'UGX ' + ${#numbers.formatDecimal(totals['overdue'], 1, 'COMMA', 0, 'POINT')}">0</strong></div></div></div>
+        <div class="col-md-4"><div class="ax-kpi"><div class="ax-kpi-icon ax-tone-blue"><i class="bi bi-people"></i></div>
+            <div><span class="ax-kpi-label">Customers owing</span><strong class="ax-kpi-value" th:text="${totals['customers']}">0</strong></div></div></div>
+    </div>
+
+    <div class="ax-card mb-3">
+        <div class="ax-card-head"><h2><i class="bi bi-people me-2 text-orange"></i>Who owes what</h2></div>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(debtors)}">
+            <table class="table ax-table align-middle mb-0">
+                <thead><tr><th>Customer</th><th>Phone</th><th class="text-end">Open sales</th><th class="text-end">Owes (UGX)</th><th class="text-end">Overdue (UGX)</th><th class="text-end">Days late</th></tr></thead>
+                <tbody>
+                <tr th:each="d : ${debtors}">
+                    <td><a class="fw-semibold text-decoration-none" th:href="@{/customers/{id}(id=${d['customer_id']})}" th:text="${d['customer_name']}">Customer</a></td>
+                    <td th:text="${d['phone']}">Phone</td>
+                    <td class="text-end" th:text="${d['open_sales']}">0</td>
+                    <td class="text-end fw-semibold" th:text="${#numbers.formatDecimal(d['total_owed'], 1, 'COMMA', 0, 'POINT')}">0</td>
+                    <td class="text-end" th:text="${#numbers.formatDecimal(d['overdue_amount'], 1, 'COMMA', 0, 'POINT')}">0</td>
+                    <td class="text-end" th:text="${d['max_days_overdue']}">0</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="ax-empty" th:if="${#lists.isEmpty(debtors)}"><i class="bi bi-emoji-smile"></i><p>Nobody owes the business anything.</p></div>
+    </div>
+
+    <div class="ax-card">
+        <div class="ax-card-head">
+            <h2><i class="bi bi-clock-history me-2 text-danger"></i>Unpaid invoices by age</h2>
+            <div class="d-flex gap-1 flex-wrap">
+                <a class="btn btn-sm ax-btn-ghost" th:classappend="${bucket == 'all'} ? 'active'" th:href="@{/debtors}">All</a>
+                <a class="btn btn-sm ax-btn-ghost" th:each="a : ${aging}" th:classappend="${bucket == a['aging_bucket']} ? 'active'"
+                   th:href="@{/debtors(bucket=${a['aging_bucket']})}"
+                   th:text="${#strings.replace(a['aging_bucket'], '_', ' ')} + ' (' + ${a['invoices']} + ')'">Bucket</a>
+            </div>
+        </div>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(invoices)}">
+            <table class="table ax-table align-middle mb-0">
+                <thead><tr><th>Receipt</th><th>Customer</th><th>Due</th><th class="text-end">Total</th><th class="text-end">Balance</th><th>Age</th></tr></thead>
+                <tbody>
+                <tr th:each="i : ${invoices}">
+                    <td><a class="fw-semibold text-decoration-none" th:href="@{/sales/{id}(id=${i['sale_id']})}" th:text="${i['receipt_no']}">RCT</a></td>
+                    <td th:text="${i['customer_name']}">Customer</td>
+                    <td th:text="${#dates.format(i['due_date'], 'dd MMM yyyy')}">date</td>
+                    <td class="text-end" th:text="${#numbers.formatDecimal(i['total'], 1, 'COMMA', 0, 'POINT')}">0</td>
+                    <td class="text-end fw-semibold" th:text="${#numbers.formatDecimal(i['balance'], 1, 'COMMA', 0, 'POINT')}">0</td>
+                    <td><span class="ax-badge"
+                              th:classappend="${i['aging_bucket'] == 'NOT_DUE'} ? 'ax-badge-success' : (${i['aging_bucket'] == '1-30'} ? 'ax-badge-warning' : 'ax-badge-danger')"
+                              th:text="${i['aging_bucket'] == 'NOT_DUE'} ? 'Not due' : ${i['days_overdue']} + ' days late'">Age</span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="ax-empty" th:if="${#lists.isEmpty(invoices)}"><i class="bi bi-check2-circle"></i><p>No invoices in this group.</p></div>
+    </div>
+</main>
+</body>
+</html>

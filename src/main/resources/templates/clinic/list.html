@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head>
+    <title>Tire clinic | AutoXpress</title>
+</head>
+<body>
+<main class="ax-content">
+    <div class="ax-page-head">
+        <div>
+            <h1>Tire clinic</h1>
+            <p class="ax-muted mb-0" th:text="${isMechanic} ? 'Your assigned jobs.' : 'Workshop jobs, services and parts used.'">Jobs</p>
+        </div>
+        <a class="btn btn-ax" th:unless="${isMechanic}" th:href="@{/clinic/new}"><i class="bi bi-plus-lg me-1"></i>New job</a>
+    </div>
+
+    <div class="ax-card">
+        <form class="ax-filter" th:action="@{/clinic}" method="get">
+            <div class="input-group ax-input">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input class="form-control" type="search" name="q" th:value="${q}" placeholder="Search job number, customer or plate">
+            </div>
+            <select class="form-select" name="status" aria-label="Status">
+                <option value="all" th:selected="${status == 'all'}">All statuses</option>
+                <option value="OPEN" th:selected="${status == 'OPEN'}">Open</option>
+                <option value="IN_PROGRESS" th:selected="${status == 'IN_PROGRESS'}">In progress</option>
+                <option value="COMPLETED" th:selected="${status == 'COMPLETED'}">Completed</option>
+                <option value="CANCELLED" th:selected="${status == 'CANCELLED'}">Cancelled</option>
+            </select>
+            <button class="btn btn-ax" type="submit">Filter</button>
+            <a class="btn ax-btn-ghost" th:href="@{/clinic}">Reset</a>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table ax-table align-middle mb-0" th:unless="${page.empty}">
+                <thead>
+                <tr><th>Job</th><th>Customer</th><th>Vehicle</th><th>Mechanic</th><th class="text-end">Total (UGX)</th><th class="text-end">Balance (UGX)</th><th>Status</th><th class="text-end">Open</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="j : ${page.content}">
+                    <td><a class="fw-semibold text-decoration-none" th:href="@{/clinic/{id}(id=${j['id']})}" th:text="${j['job_no']}">JOB</a><br>
+                        <small class="ax-muted" th:text="${#dates.format(j['opened_at'], 'dd MMM yyyy HH:mm')}">date</small></td>
+                    <td th:text="${j['customer_name']}">Customer</td>
+                    <td th:text="${j['plate_no']}">Plate</td>
+                    <td th:text="${j['mechanic']}">Mechanic</td>
+                    <td class="text-end fw-semibold" th:text="${#numbers.formatDecimal(j['total'], 1, 'COMMA', 0, 'POINT')}">0</td>
+                    <td class="text-end" th:text="${j['status'] == 'CANCELLED'} ? '0' : ${#numbers.formatDecimal(j['balance'], 1, 'COMMA', 0, 'POINT')}">0</td>
+                    <td><span class="ax-badge"
+                              th:classappend="${j['status'] == 'COMPLETED'} ? 'ax-badge-success' : (${j['status'] == 'CANCELLED'} ? 'ax-badge-danger' : (${j['status'] == 'OPEN'} ? 'ax-badge-info' : 'ax-badge-warning'))"
+                              th:text="${#strings.replace(j['status'], '_', ' ')}">OPEN</span></td>
+                    <td class="text-end"><a class="btn btn-sm ax-btn-ghost" th:href="@{/clinic/{id}(id=${j['id']})}" title="Open"><i class="bi bi-eye"></i></a></td>
+                </tr>
+                </tbody>
+            </table>
+            <div class="ax-empty" th:if="${page.empty}">
+                <i class="bi bi-tools"></i><p>No jobs match your search.</p>
+                <a class="btn btn-ax btn-sm mt-2" th:unless="${isMechanic}" th:href="@{/clinic/new}">Open a job</a>
+            </div>
+        </div>
+
+        <div class="ax-card-foot" th:unless="${page.empty}">
+            <span th:text="'Showing ' + ${page.numberOfElements} + ' of ' + ${page.totalElements} + ' job(s)'">Showing</span>
+            <nav th:replace="~{layout/fragments :: pagination(${page}, '/clinic', ${baseQuery})}"></nav>
+        </div>
+    </div>
+</main>
+</body>
+</html>

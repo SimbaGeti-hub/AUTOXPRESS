@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head>
+    <title>New job | AutoXpress</title>
+</head>
+<body>
+<main class="ax-content">
+    <div class="ax-page-head">
+        <div>
+            <h1>New clinic job</h1>
+            <p class="ax-muted mb-0">Open the job first, then add the services and parts.</p>
+        </div>
+        <a class="btn ax-btn-ghost" th:href="@{/clinic}"><i class="bi bi-arrow-left me-1"></i>Back to jobs</a>
+    </div>
+
+    <div class="ax-card">
+        <form class="p-4" th:action="@{/clinic}" method="post" th:object="${form}" data-once novalidate>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="customerId">Customer</label>
+                    <select class="form-select ax-field" id="customerId" th:field="*{customerId}">
+                        <option value="">Walk in customer</option>
+                        <option th:each="c : ${customers}" th:value="${c['id']}" th:text="${c['name'] + ' (' + c['phone'] + ')'}">Customer</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="vehicleId">Vehicle</label>
+                    <select class="form-select ax-field" id="vehicleId" th:field="*{vehicleId}">
+                        <option value="">No vehicle recorded</option>
+                        <option th:each="v : ${vehicles}" th:value="${v['id']}" th:data-customer="${v['customer_id']}"
+                                th:text="${v['plate_no'] + ' ' + (v['make'] != null ? v['make'] : '') + ' ' + (v['model'] != null ? v['model'] : '')}">Vehicle</option>
+                    </select>
+                    <small class="ax-muted">Only the chosen customer's vehicles are shown.</small>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="mechanicId">Assign to mechanic *</label>
+                    <select class="form-select ax-field" id="mechanicId" th:field="*{mechanicId}"
+                            th:classappend="${#fields.hasErrors('mechanicId')} ? 'is-invalid'">
+                        <option value="">Choose a mechanic</option>
+                        <option th:each="m : ${mechanics}" th:value="${m['id']}" th:text="${m['full_name']}">Mechanic</option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{mechanicId}">Error</div>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="problemDescription">Problem or work to do *</label>
+                    <textarea class="form-control ax-field" id="problemDescription" rows="3" maxlength="1000" th:field="*{problemDescription}"
+                              th:classappend="${#fields.hasErrors('problemDescription')} ? 'is-invalid'"></textarea>
+                    <div class="invalid-feedback" th:errors="*{problemDescription}">Error</div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+                <button class="btn btn-ax px-4" type="submit">
+                    <span class="spinner-border spinner-border-sm me-2 d-none" aria-hidden="true"></span>
+                    <span>Open job</span>
+                </button>
+                <a class="btn ax-btn-ghost" th:href="@{/clinic}">Cancel</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        var customerSel = document.getElementById('customerId');
+        var vehicleSel = document.getElementById('vehicleId');
+        function filterVehicles(reset) {
+            var customer = customerSel.value;
+            if (reset) { vehicleSel.value = ''; }
+            Array.prototype.forEach.call(vehicleSel.options, function (o) {
+                if (o.value === '') { return; }
+                var show = customer !== '' && o.getAttribute('data-customer') === customer;
+                o.hidden = show === false;
+                o.disabled = show === false;
+            });
+        }
+        customerSel.addEventListener('change', function () { filterVehicles(true); });
+        filterVehicles(false);
+    </script>
+</main>
+</body>
+</html>

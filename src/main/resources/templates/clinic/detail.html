@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head>
+    <title th:text="${job['job_no']} + ' | AutoXpress'">Job | AutoXpress</title>
+</head>
+<body>
+<main class="ax-content">
+    <div class="ax-page-head">
+        <div>
+            <h1 th:text="${job['job_no']}">JOB</h1>
+            <span class="ax-badge"
+                  th:classappend="${job['status'] == 'COMPLETED'} ? 'ax-badge-success' : (${job['status'] == 'CANCELLED'} ? 'ax-badge-danger' : (${job['status'] == 'OPEN'} ? 'ax-badge-info' : 'ax-badge-warning'))"
+                  th:text="${#strings.replace(job['status'], '_', ' ')}">OPEN</span>
+        </div>
+        <div class="d-flex gap-2 flex-wrap no-print">
+            <a class="btn ax-btn-ghost" th:href="@{/clinic}"><i class="bi bi-arrow-left me-1"></i>Back</a>
+            <button type="button" class="btn ax-btn-ghost" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print</button>
+            <button type="button" class="btn btn-outline-primary" th:if="${canStart}"
+                    th:data-confirm-action="@{/clinic/{id}/start(id=${job['id']})}"
+                    data-confirm-title="Start job" data-confirm-text="Mark this job as in progress?"
+                    data-confirm-button="Start" data-confirm-style="btn-primary"><i class="bi bi-play-fill me-1"></i>Start job</button>
+            <button type="button" class="btn btn-ax" th:if="${workable}"
+                    th:data-confirm-action="@{/clinic/{id}/complete(id=${job['id']})}"
+                    data-confirm-title="Complete job"
+                    data-confirm-text="Complete this job? Services and parts can no longer be changed afterwards."
+                    data-confirm-button="Complete job" data-confirm-style="btn-success"><i class="bi bi-check2-circle me-1"></i>Complete job</button>
+        </div>
+    </div>
+
+    <div class="ax-card mb-3">
+        <div class="row g-0">
+            <div class="col-4 ax-stat"><small>Total</small>
+                <strong th:text="'UGX ' + ${#numbers.formatDecimal(job['total'], 1, 'COMMA', 0, 'POINT')}">0</strong></div>
+            <div class="col-4 ax-stat"><small>Paid</small>
+                <strong class="text-success" th:text="'UGX ' + ${#numbers.formatDecimal(job['amount_paid'], 1, 'COMMA', 0, 'POINT')}">0</strong></div>
+            <div class="col-4 ax-stat"><small>Balance</small>
+                <strong class="text-danger" th:text="${job['status'] == 'CANCELLED'} ? 'UGX 0' : 'UGX ' + ${#numbers.formatDecimal(job['balance'], 1, 'COMMA', 0, 'POINT')}">0</strong></div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-4">
+            <div class="ax-card h-100">
+                <div class="ax-card-head"><h2>Job details</h2></div>
+                <dl class="ax-detail p-3 mb-0">
+                    <dt>Customer</dt>
+                    <dd><a th:if="${job['customer_id'] != null}" th:href="@{/customers/{id}(id=${job['customer_id']})}" th:text="${job['customer_name']}">Customer</a>
+                        <span th:unless="${job['customer_id'] != null}" th:text="${job['customer_name']}">Walk in</span></dd>
+                    <dt>Vehicle</dt>
+                    <dd th:text="${job['plate_no'] != null} ? ${job['plate_no']} + ' ' + (${job['make']} ?: '') + ' ' + (${job['model']} ?: '') : 'Not recorded'">Vehicle</dd>
+                    <dt>Mechanic</dt><dd th:text="${job['mechanic']} ?: 'Not assigned'">Mechanic</dd>
+                    <dt>Opened</dt><dd th:text="${#dates.format(job['opened_at'], 'dd MMM yyyy HH:mm')}">date</dd>
+                    <dt th:if="${job['completed_at'] != null}">Completed</dt>
+                    <dd th:if="${job['completed_at'] != null}" th:text="${#dates.format(job['completed_at'], 'dd MMM yyyy HH:mm')}">date</dd>
+                    <dt>Opened by</dt><dd th:text="${job['created_by_name']}">User</dd>
+                    <dt>Problem or work</dt><dd class="mb-0" th:text="${job['problem_description']}">Problem</dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="ax-card mb-3">
+                <div class="ax-card-head"><h2><i class="bi bi-tools me-2 text-orange"></i>Services and parts</h2></div>
+                <div class="table-responsive" th:unless="${#lists.isEmpty(items)}">
+                    <table class="table ax-table align-middle mb-0">
+                        <thead><tr><th>Item</th><th>Type</th><th class="text-end">Qty</th><th class="text-end">Price</th><th class="text-end">Total</th><th th:if="${workable}" class="text-end no-print">Remove</th></tr></thead>
+                        <tbody>
+                        <tr th:each="i : ${items}">
+                            <td class="fw-semibold" th:text="${i['description']}">Item</td>
+                            <td><span class="ax-badge" th:classappend="${i['item_type'] == 'SERVICE'} ? 'ax-badge-info' : 'ax-badge-warning'"
+                                      th:text="${i['item_type'] == 'SERVICE'} ? 'Service' : 'Part'">Service</span></td>
+                            <td class="text-end" th:text="${i['quantity']}">0</td>
+                            <td class="text-end" th:text="${#numbers.formatDecimal(i['unit_price'], 1, 'COMMA', 0, 'POINT')}">0</td>
+                            <td class="text-end fw-semibold" th:text="${#numbers.formatDecimal(i['line_total'], 1, 'COMMA', 0, 'POINT')}">0</td>
+                            <td th:if="${workable}" class="text-end no-print">
+                                <button type="button" class="btn btn-sm btn-outline-danger" title="Remove item"
+                                        th:data-confirm-action="@{/clinic/{id}/items/{iid}/delete(id=${job['id']},iid=${i['id']})}"
+                                        data-confirm-title="Remove item"
+                                        th:data-confirm-text="|Remove ${i['description']} from this job? A part goes back to stock.|"
+                                        data-confirm-button="Remove"><i class="bi bi-trash"></i></button>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="ax-empty" th:if="${#lists.isEmpty(items)}"><i class="bi bi-wrench-adjustable"></i><p>Nothing added yet.</p></div>
+
+                <form class="p-3 border-top no-print" th:if="${workable}" th:action="@{/clinic/{id}/items(id=${job['id']})}" method="post" data-once>
+                    <div class="ax-form-section mb-2">Add to this job</div>
+                    <div class="row g-2">
+                        <div class="col-md-3">
+                            <select class="form-select ax-field" name="itemType" id="itemType">
+                                <option value="SERVICE">Service</option>
+                                <option value="PART">Part from stock</option>
+                            </select>
+                        </div>
+                        <div class="col-md-5" id="serviceBox">
+                            <select class="form-select ax-field" name="serviceId">
+                                <option value="">Choose a service</option>
+                                <option th:each="s : ${services}" th:value="${s['id']}"
+                                        th:text="${s['name'] + ' (UGX ' + #numbers.formatDecimal(s['price'], 1, 'COMMA', 0, 'POINT') + ')'}">Service</option>
+                            </select>
+                        </div>
+                        <div class="col-md-5 d-none" id="partBox">
+                            <select class="form-select ax-field" name="productId">
+                                <option value="">Choose a part</option>
+                                <option th:each="p : ${parts}" th:value="${p['id']}"
+                                        th:text="${p['name'] + ' (in stock ' + p['stock'] + ', UGX ' + #numbers.formatDecimal(p['price'], 1, 'COMMA', 0, 'POINT') + ')'}">Part</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <input class="form-control ax-field" type="number" name="quantity" min="1" value="1" aria-label="Quantity">
+                        </div>
+                        <div class="col-md-2">
+                            <button class="btn btn-ax w-100" type="submit"><i class="bi bi-plus-lg me-1"></i>Add</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="ax-card mb-3">
+                <div class="ax-card-head"><h2><i class="bi bi-wallet2 me-2 text-success"></i>Payments</h2></div>
+                <div class="table-responsive" th:unless="${#lists.isEmpty(payments)}">
+                    <table class="table ax-table align-middle mb-0">
+                        <thead><tr><th>Date</th><th>Method</th><th>Reference</th><th>Received by</th><th class="text-end">Amount</th></tr></thead>
+                        <tbody>
+                        <tr th:each="p : ${payments}">
+                            <td th:text="${#dates.format(p['paid_at'], 'dd MMM yyyy HH:mm')}">date</td>
+                            <td th:text="${#strings.replace(p['method'], '_', ' ')}">CASH</td>
+                            <td th:text="${p['reference']}">ref</td>
+                            <td th:text="${p['received_by']}">user</td>
+                            <td class="text-end fw-semibold" th:text="${#numbers.formatDecimal(p['amount'], 1, 'COMMA', 0, 'POINT')}">0</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="ax-empty" th:if="${#lists.isEmpty(payments)}"><i class="bi bi-wallet2"></i><p>No payment recorded yet.</p></div>
+
+                <form class="p-3 border-top no-print" th:if="${canPay}" th:action="@{/clinic/{id}/payments(id=${job['id']})}"
+                      method="post" th:object="${paymentForm}" data-once novalidate>
+                    <div class="ax-form-section mb-2">Record a payment</div>
+                    <div class="row g-2">
+                        <div class="col-md-3"><input class="form-control ax-field" type="number" min="1" step="1000" th:field="*{amount}" placeholder="Amount *"></div>
+                        <div class="col-md-3">
+                            <select class="form-select ax-field" th:field="*{method}">
+                                <option value="CASH">Cash</option>
+                                <option value="MOBILE_MONEY">Mobile money</option>
+                                <option value="BANK">Bank</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3"><input class="form-control ax-field" type="text" maxlength="80" th:field="*{reference}" placeholder="Reference"></div>
+                        <div class="col-md-3">
+                            <button class="btn btn-ax w-100" type="submit">
+                                <span class="spinner-border spinner-border-sm me-2 d-none" aria-hidden="true"></span>Record
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="ax-card no-print" th:if="${canCancel}">
+                <div class="ax-card-head"><h2><i class="bi bi-x-octagon me-2 text-danger"></i>Cancel this job</h2></div>
+                <form class="p-3" th:action="@{/clinic/{id}/cancel(id=${job['id']})}" method="post" data-once
+                      onsubmit="return confirm('Cancel this job and return its parts to stock?');">
+                    <div class="row g-2">
+                        <div class="col-md-8"><input class="form-control ax-field" type="text" name="reason" maxlength="200" placeholder="Reason for cancelling *" required></div>
+                        <div class="col-md-4">
+                            <button class="btn btn-outline-danger w-100" type="submit">
+                                <span class="spinner-border spinner-border-sm me-2 d-none" aria-hidden="true"></span>Cancel job
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{layout/fragments :: confirmModal}"></div>
+
+    <script>
+        var itemType = document.getElementById('itemType');
+        if (itemType) {
+            itemType.addEventListener('change', function () {
+                var part = this.value === 'PART';
+                document.getElementById('serviceBox').classList.toggle('d-none', part);
+                document.getElementById('partBox').classList.toggle('d-none', part === false);
+            });
+        }
+    </script>
+</main>
+</body>
+</html>

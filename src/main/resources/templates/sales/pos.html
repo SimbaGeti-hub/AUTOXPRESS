@@ -43,6 +43,7 @@
                             <tbody id="cartBody"></tbody>
                         </table>
                     </div>
+                    <div class="alert alert-warning ax-alert mx-3 mt-3 py-2 d-none" id="cartNotice"></div>
                     <div class="ax-empty" id="cartEmpty"><i class="bi bi-cart"></i><p>The cart is empty. Add products from the list.</p></div>
                     <div class="px-3 pt-2 text-danger small" th:if="${#fields.hasErrors('itemsJson')}" th:errors="*{itemsJson}">Error</div>
 
@@ -179,11 +180,20 @@
             }
         }
 
+        var noticeTimer;
+        function notify(message) {
+            var box = document.getElementById('cartNotice');
+            box.textContent = message;
+            box.classList.remove('d-none');
+            clearTimeout(noticeTimer);
+            noticeTimer = setTimeout(function () { box.classList.add('d-none'); }, 4000);
+        }
+
         function addToCart(id) {
             var p = byId[id];
             var line = cart.filter(function (i) { return i.id === id; })[0];
             if (line) {
-                if (line.qty < p.stock) { line.qty++; }
+                if (line.qty < p.stock) { line.qty++; } else { notify('Only ' + p.stock + ' of ' + p.name + ' in stock. You cannot add more.'); return; }
             } else {
                 cart.push({ id: id, qty: 1, price: p.price });
             }
@@ -208,15 +218,33 @@
                 qty.min = 1;
                 qty.max = p.stock;
                 qty.value = line.qty;
-                qty.style.width = '76px';
+                qty.style.width = '56px';
                 qty.addEventListener('input', function () {
                     var v = parseInt(qty.value, 10);
                     if (isNaN(v) || v < 1) { v = 1; }
-                    if (v > p.stock) { v = p.stock; qty.value = v; }
+                    if (v > p.stock) { v = p.stock; qty.value = v; notify('Only ' + p.stock + ' of ' + p.name + ' in stock.'); }
                     line.qty = v;
                     updateTotals();
                 });
-                qtyCell.appendChild(qty);
+                var group = el('div', 'd-flex align-items-center gap-1');
+                var minus = el('button', 'btn btn-sm ax-btn-ghost');
+                minus.type = 'button';
+                minus.innerHTML = '<i class="bi bi-dash-lg"></i>';
+                minus.addEventListener('click', function () {
+                    if (line.qty > 1) { line.qty--; renderCart(); }
+                    else { notify('The quantity cannot go below 1. Use the red x to remove the item.'); }
+                });
+                var plus = el('button', 'btn btn-sm ax-btn-ghost');
+                plus.type = 'button';
+                plus.innerHTML = '<i class="bi bi-plus-lg"></i>';
+                plus.addEventListener('click', function () {
+                    if (line.qty < p.stock) { line.qty++; renderCart(); }
+                    else { notify('Only ' + p.stock + ' of ' + p.name + ' in stock. You cannot add more.'); }
+                });
+                group.appendChild(minus);
+                group.appendChild(qty);
+                group.appendChild(plus);
+                qtyCell.appendChild(group);
                 tr.appendChild(qtyCell);
 
                 var priceCell = el('td', 'text-end');

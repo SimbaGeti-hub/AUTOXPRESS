@@ -27,7 +27,7 @@ public class SecurityConfig {
         http
             .authorizeHttpRequests(auth -> auth
                 .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.FORWARD).permitAll()
-                .requestMatchers("/css/**", "/js/**", "/images/**", "/vendor/**", "/favicon.ico", "/error").permitAll()
+                .requestMatchers("/", "/css/**", "/js/**", "/images/**", "/vendor/**", "/favicon.ico", "/error").permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/dashboard/**", "/reports/**", "/suppliers/**", "/batches/**", "/products/**")
                     .hasAnyRole("ADMIN", "MANAGER")
@@ -43,7 +43,7 @@ public class SecurityConfig {
                 .permitAll())
             .logout(logout -> logout
                 .logoutUrl("/logout")
-                .logoutSuccessUrl("/login?logout")
+                .logoutSuccessUrl("/?logout")
                 .invalidateHttpSession(true)
                 .deleteCookies("JSESSIONID")
                 .permitAll())

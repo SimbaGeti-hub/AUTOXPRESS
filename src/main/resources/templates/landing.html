@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AutoXpress Uganda Limited | Tires, spare parts and tire clinic in Kampala</title>
+    <meta name="description" content="AutoXpress Uganda Limited imports new and used tires and spare parts and runs a tire clinic in Kisenyi, Kampala.">
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap-icons/bootstrap-icons.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script th:src="@{/js/theme-init.js}"></script>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg lp-nav">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/}">
+            <img th:src="@{/images/logo.svg}" alt="" width="38" height="38">
+            <span>AutoXpress</span>
+        </a>
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#lpMenu"
+                aria-controls="lpMenu" aria-expanded="false" aria-label="Open menu">
+            <i class="bi bi-list fs-2"></i>
+        </button>
+        <div class="collapse navbar-collapse" id="lpMenu">
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+                <li class="nav-item"><a class="nav-link" href="#services">What we sell</a></li>
+                <li class="nav-item"><a class="nav-link" href="#clinic">Tire clinic</a></li>
+                <li class="nav-item"><a class="nav-link" href="#why">Why AutoXpress</a></li>
+                <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+                <li class="nav-item ms-lg-2"><button class="ax-icon-btn" id="themeToggle" type="button" aria-label="Switch light and dark theme"><i class="bi bi-moon-stars"></i></button></li>
+                <li class="nav-item ms-lg-2 mt-2 mt-lg-0"><a class="btn btn-ax btn-sm px-3" th:href="@{/login}"><i class="bi bi-box-arrow-in-right me-1"></i>Staff sign in</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="alert alert-success ax-alert text-center mb-0 rounded-0" th:if="${param.logout}">
+    <i class="bi bi-check-circle-fill me-2"></i>You have been signed out. See you soon.
+</div>
+
+<header class="lp-hero">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <span class="lp-eyebrow-light"><i class="bi bi-geo-alt-fill me-1"></i>Kisenyi, Kampala</span>
+                <h1 class="mt-3">Tires, spare parts and <span>expert tire care</span>.</h1>
+                <p class="lead mt-3">AutoXpress Uganda Limited imports new and used tires and spare parts from Italy, Germany, Japan, Kenya and China, and fits them in our own tire clinic.</p>
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <a class="btn btn-ax btn-lg px-4" href="#contact"><i class="bi bi-geo-alt me-2"></i>Visit us</a>
+                    <a class="btn btn-lp-outline btn-lg px-4" href="#services">See what we sell</a>
+                </div>
+            </div>
+            <div class="col-lg-5 text-center">
+                <img class="lp-hero-art" th:src="@{/images/login-hero.svg}" alt="Illustration of a tire and alloy wheel">
+            </div>
+        </div>
+    </div>
+</header>
+
+<section class="container lp-stats">
+    <div class="row g-3">
+        <div class="col-6 col-lg-3"><div class="lp-stat"><strong>5</strong><span>Countries we import from</span></div></div>
+        <div class="col-6 col-lg-3"><div class="lp-stat"><strong>New + used</strong><span>Tires for all vehicle types</span></div></div>
+        <div class="col-6 col-lg-3"><div class="lp-stat"><strong>6</strong><span>Tire clinic services</span></div></div>
+        <div class="col-6 col-lg-3"><div class="lp-stat"><strong>Warranty</strong><span>On selected products</span></div></div>
+    </div>
+</section>
+
+<section class="lp-section" id="services">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="lp-eyebrow">What we sell</span>
+            <h2 class="lp-title">Everything your vehicle needs on the road</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4">
+                <div class="lp-card">
+                    <div class="lp-icon"><i class="bi bi-circle-square"></i></div>
+                    <h3>Tires</h3>
+                    <p>New and used tires for cars, pickups, taxis, trucks and coaches. Tire sizes and manufacture date codes (DOT) are recorded for every batch we import.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="lp-card">
+                    <div class="lp-icon"><i class="bi bi-gear-wide-connected"></i></div>
+                    <h3>Spare parts</h3>
+                    <p>Brake pads and discs, oil, air and fuel filters, shock absorbers, belts and spark plugs, batteries, lamps, mirrors and car accessories.</p>
+                </div>
+            </div>
+            <div class="col-md-12 col-lg-4">
+                <div class="lp-card">
+                    <div class="lp-icon"><i class="bi bi-tools"></i></div>
+                    <h3>Tire clinic</h3>
+                    <p>Buy your tires and have them fitted, balanced and aligned in the same place, by our own mechanics.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="lp-section lp-alt" id="clinic">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="lp-eyebrow">Tire clinic</span>
+                <h2 class="lp-title">Fitted properly, the first time</h2>
+                <p class="ax-muted">Bring your vehicle to our workshop. Each job is recorded with the vehicle, the work done and the parts used, so you always get a clear job card and receipt.</p>
+                <div class="row g-2 mt-3">
+                    <div class="col-sm-6"><div class="lp-check"><i class="bi bi-check-circle-fill"></i>Puncture repair</div></div>
+                    <div class="col-sm-6"><div class="lp-check"><i class="bi bi-check-circle-fill"></i>Tire change</div></div>
+                    <div class="col-sm-6"><div class="lp-check"><i class="bi bi-check-circle-fill"></i>Wheel balancing</div></div>
+                    <div class="col-sm-6"><div class="lp-check"><i class="bi bi-check-circle-fill"></i>Wheel alignment</div></div>
+                    <div class="col-sm-6"><div class="lp-check"><i class="bi bi-check-circle-fill"></i>Tire inflation</div></div>
+                    <div class="col-sm-6"><div class="lp-check"><i class="bi bi-check-circle-fill"></i>Tire inspection</div></div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="lp-card lp-card-accent">
+                    <h3><i class="bi bi-receipt me-2"></i>Clear paperwork</h3>
+                    <p class="mb-0">Every sale gets a numbered receipt and every clinic job gets a job card. Registered business customers such as taxi associations, coach companies and car hire firms can buy on credit with an agreed limit and due date.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="lp-section" id="why">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="lp-eyebrow">Why AutoXpress</span>
+            <h2 class="lp-title">Imported direct, tracked carefully</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3"><div class="lp-why"><i class="bi bi-globe-europe-africa"></i><h4>Imported direct</h4><p>Italy, Germany, Japan, Kenya and China, so you get a wide choice of brands and prices.</p></div></div>
+            <div class="col-md-6 col-lg-3"><div class="lp-why"><i class="bi bi-boxes"></i><h4>Always in stock</h4><p>Live stock records mean we know what we have before we promise it.</p></div></div>
+            <div class="col-md-6 col-lg-3"><div class="lp-why"><i class="bi bi-wallet2"></i><h4>Credit for businesses</h4><p>Registered organizations can buy now and pay by instalments within their limit.</p></div></div>
+            <div class="col-md-6 col-lg-3"><div class="lp-why"><i class="bi bi-shield-check"></i><h4>Honest records</h4><p>Receipts, payments and stock movements cannot be quietly changed afterwards.</p></div></div>
+        </div>
+    </div>
+</section>
+
+<section class="container pb-5">
+    <div class="lp-band">
+        <div>
+            <h2>Staff portal</h2>
+            <p class="mb-0">Managers, cashiers and mechanics sign in to manage stock, sales, credit and tire clinic jobs.</p>
+        </div>
+        <a class="btn btn-light btn-lg px-4 fw-semibold" th:href="@{/login}"><i class="bi bi-box-arrow-in-right me-2"></i>Sign in</a>
+    </div>
+</section>
+
+<section class="lp-section lp-alt" id="contact">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="lp-eyebrow">Contact</span>
+            <h2 class="lp-title">Come and see us</h2>
+        </div>
+        <div class="row g-4 justify-content-center">
+            <div class="col-md-6 col-lg-3" th:if="${address != null and !address.isEmpty()}"><div class="lp-card text-center"><div class="lp-icon mx-auto"><i class="bi bi-geo-alt"></i></div><h4>Visit</h4><p class="mb-0" th:text="${address}">Address</p></div></div>
+            <div class="col-md-6 col-lg-3" th:if="${phone != null and !phone.isEmpty()}"><div class="lp-card text-center"><div class="lp-icon mx-auto"><i class="bi bi-telephone"></i></div><h4>Call</h4><p class="mb-0"><a th:href="'tel:' + ${#strings.replace(phone, ' ', '')}" th:text="${phone}">Phone</a></p></div></div>
+            <div class="col-md-6 col-lg-3" th:if="${email != null and !email.isEmpty()}"><div class="lp-card text-center"><div class="lp-icon mx-auto"><i class="bi bi-envelope"></i></div><h4>Email</h4><p class="mb-0"><a th:href="'mailto:' + ${email}" th:text="${email}">Email</a></p></div></div>
+            <div class="col-md-6 col-lg-3" th:if="${hours != null and !hours.isEmpty()}"><div class="lp-card text-center"><div class="lp-icon mx-auto"><i class="bi bi-clock"></i></div><h4>Opening hours</h4><p class="mb-0" th:text="${hours}">Hours</p></div></div>
+        </div>
+    </div>
+</section>
+
+<footer class="lp-footer">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+        <div class="d-flex align-items-center gap-2">
+            <img th:src="@{/images/logo.svg}" alt="" width="28" height="28">
+            <strong>AutoXpress Uganda Limited</strong>
+        </div>
+        <small th:text="'&copy; ' + ${#dates.year(#dates.createNow())} + ' AutoXpress Uganda Limited. Kisenyi, Kampala, Uganda.'">Copyright</small>
+        <a th:href="@{/login}">Staff sign in</a>
+    </div>
+</footer>
+
+<script th:src="@{/vendor/bootstrap/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

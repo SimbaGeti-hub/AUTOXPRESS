@@ -221,3 +221,47 @@ h1, h2, h3 { letter-spacing: -.01em; }
 .ax-report-list .list-group-item:hover { background: var(--ax-hover); }
 .ax-report-list .list-group-item.active { background: rgba(249, 115, 22, .14); border-color: var(--ax-border); border-left: 4px solid var(--ax-orange); color: var(--ax-text); }
 .ax-report-group { font-size: .64rem; letter-spacing: .08em; color: var(--ax-muted); }
+
+/* Landing page */
+html { scroll-behavior: smooth; }
+.lp-nav { position: sticky; top: 0; z-index: 1030; background: var(--ax-card); border-bottom: 1px solid var(--ax-border); padding: .6rem 0; }
+.lp-nav .navbar-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--ax-text); letter-spacing: -.01em; }
+.lp-nav .nav-link { color: var(--ax-text); font-weight: 500; }
+.lp-nav .nav-link:hover { color: var(--ax-orange); }
+.lp-nav .navbar-toggler { color: var(--ax-text); }
+.lp-hero { color: #fff; padding: 84px 0 110px; background: radial-gradient(1000px 520px at 85% 15%, rgba(249, 115, 22, .3), transparent 60%), linear-gradient(160deg, #0F172A 0%, #0A1020 100%); }
+.lp-hero h1 { font-size: clamp(2.1rem, 4.6vw, 3.5rem); font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+.lp-hero h1 span { color: var(--ax-orange); }
+.lp-hero .lead { color: #CBD5E1; max-width: 580px; }
+.lp-hero-art { width: min(100%, 420px); filter: drop-shadow(0 30px 60px rgba(0, 0, 0, .5)); }
+.lp-eyebrow-light { display: inline-block; padding: .3rem .8rem; border-radius: 999px; font-size: .8rem; font-weight: 600; background: rgba(255, 255, 255, .1); color: #FDBA74; }
+.btn-lp-outline { border: 1px solid rgba(255, 255, 255, .4); color: #fff; border-radius: 10px; font-weight: 600; }
+.btn-lp-outline:hover { background: rgba(255, 255, 255, .12); color: #fff; }
+.lp-stats { margin-top: -56px; position: relative; z-index: 2; }
+.lp-stat { background: var(--ax-card); border: 1px solid var(--ax-border); border-radius: var(--ax-radius); box-shadow: var(--ax-shadow); padding: 20px; text-align: center; height: 100%; }
+.lp-stat strong { display: block; font-size: 1.5rem; font-weight: 800; color: var(--ax-orange); line-height: 1.2; }
+.lp-stat span { color: var(--ax-muted); font-size: .85rem; }
+.lp-section { padding: 76px 0; }
+.lp-alt { background: var(--ax-card); border-top: 1px solid var(--ax-border); border-bottom: 1px solid var(--ax-border); }
+.lp-eyebrow { display: inline-block; color: var(--ax-orange); font-weight: 700; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; }
+.lp-title { font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 750; letter-spacing: -.01em; margin-top: .4rem; }
+.lp-card { background: var(--ax-card); border: 1px solid var(--ax-border); border-radius: 16px; padding: 28px; height: 100%; box-shadow: var(--ax-shadow); transition: transform .2s, box-shadow .2s; }
+.lp-alt .lp-card { background: var(--ax-bg); }
+.lp-card:hover { transform: translateY(-4px); }
+.lp-card h3, .lp-card h4 { font-weight: 700; }
+.lp-card p { color: var(--ax-muted); }
+.lp-card a { color: var(--ax-orange); text-decoration: none; font-weight: 600; }
+.lp-card-accent { border-left: 5px solid var(--ax-orange); }
+.lp-icon { width: 56px; height: 56px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; margin-bottom: 14px; background: rgba(249, 115, 22, .14); color: var(--ax-orange); }
+.lp-check { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid var(--ax-border); border-radius: 10px; background: var(--ax-bg); font-weight: 500; }
+.lp-check i { color: #16A34A; }
+.lp-why { text-align: center; padding: 8px 12px; }
+.lp-why i { font-size: 2.2rem; color: var(--ax-orange); }
+.lp-why h4 { font-size: 1.05rem; font-weight: 700; margin: 10px 0 6px; }
+.lp-why p { color: var(--ax-muted); font-size: .92rem; margin: 0; }
+.lp-band { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px; padding: 36px 40px; border-radius: 20px; color: #fff; background: linear-gradient(135deg, var(--ax-orange), var(--ax-orange-dark)); box-shadow: 0 20px 50px rgba(234, 88, 12, .3); }
+.lp-band h2 { font-weight: 800; margin-bottom: 4px; }
+.lp-footer { background: var(--ax-navy); color: #CBD5E1; padding: 26px 0; }
+.lp-footer a { color: #FDBA74; text-decoration: none; }
+.lp-footer small { color: #94A3B8; }
+@media (max-width: 991.98px) { .lp-hero { padding: 56px 0 96px; } }

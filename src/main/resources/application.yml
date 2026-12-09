@@ -30,3 +30,8 @@ server:
 
 app:
   upload-dir: uploads
+  business:
+    phone: "+256 700 000 000"
+    email: "info@autoxpress.example"
+    address: "Kisenyi, Kampala, Uganda"
+    hours: "Monday to Saturday, 8:00 am to 6:00 pm"

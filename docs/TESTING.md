@@ -14,10 +14,10 @@
 | ChangePasswordFormTest | 4 | Weak passwords are rejected, strong ones accepted |
 | UserServiceTest | 4 | Lockout after 5 failures, counter cleared on success, wrong current password refused, new hash stored |
 | SaleRulesTest | 8 | Cash sale deducts stock. Overselling refused. Credit limit enforced. Payments reduce the balance. Overpayment refused. Double submission creates one sale. Cancelling returns stock. Import batch: landed cost sharing, weighted average cost, cannot be received twice |
-| SecurityRulesTest | 9 | Anonymous visitors go to login. Cashier, mechanic and manager are kept out of pages that are not theirs. CSRF protection refuses forms without a token and accepts them with one |
-| **Total** | **28** | |
+| SecurityRulesTest | 10 | Anonymous visitors go to login. Cashier, mechanic and manager are kept out of pages that are not theirs. CSRF protection refuses forms without a token and accepts them with one |
+| **Total** | **29** | |
 
-Run with `mvn test`. Result on the final build: Tests run 28, Failures 0, Errors 0.
+Run with `mvn test`. Result on the final build: Tests run 29, Failures 0, Errors 0.
 
 ## 3. Manual test scripts executed
 

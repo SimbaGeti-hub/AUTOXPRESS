@@ -8,7 +8,7 @@
 - Close extra programs. Charge the laptop.
 
 ## Demo script (about 10 minutes)
-1. **Login security**: wrong password message, then sign in as cashier1. Forced password change.
+1. **Landing page and login security**: open the home page, click Staff sign in, then wrong password message, then sign in as cashier1. Forced password change.
 2. **Role control**: as cashier, type /dashboard in the address bar and show the 403 page.
 3. **Import costing**: as manager, open the draft import batch. Show the landed cost per unit higher than the unit cost. Add an item and watch the costs recalculate. Receive the batch and show the stock go up in Products.
 4. **Sale and stock control**: as cashier, make a cash sale. Show the warning when the stock limit is reached and the minus button. Complete it and open the PDF receipt.
@@ -18,7 +18,7 @@
 8. **Tire clinic**: open a job, add a part, show the stock fall in Products. Remove it and show it return. Complete the job.
 9. **Reports**: open Reports, download an Excel file, open it.
 10. **Audit log**: as admin, show the sale, the payment, the failed login and the report export.
-11. **Tests**: run `mvn test` and show 28 tests passing (or show the earlier output).
+11. **Tests**: run `mvn test` and show 29 tests passing (or show the earlier output).
 
 ## Questions you may be asked
 
@@ -34,7 +34,7 @@
 | Why can't records be deleted? | Stock movements, payments and sale items are history. A mistake is corrected with a new record (cancel, return, adjustment), so the trail stays honest |
 | Why Flyway? | Database changes are versioned and repeatable. A new machine gets the same database by starting the application |
 | Why Thymeleaf and not a JavaScript framework? | The system is form and report oriented. Server rendering is simpler, fast on weak networks, and easy to secure |
-| How did you test it? | 28 automated tests on the rules and permissions, plus written manual scripts per module and a defect log (see TESTING.md) |
+| How did you test it? | 29 automated tests on the rules and permissions, plus written manual scripts per module and a defect log (see TESTING.md) |
 | What would you improve next? | Stock adjustment screen, SMS reminders for debts, payment provider integration, backup button, partial returns, more automated tests for the clinic |
 | Is it normalised? | Third normal form, with one deliberate exception (cost at time of sale) |
 

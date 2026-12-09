@@ -4,7 +4,7 @@ Open the system in a web browser at the address your administrator gives you (fo
 
 ## 1. Signing in
 
-1. Type your username and password and click **Sign in**.
+1. Open the system address. The home page appears. Click **Staff sign in**, then type your username and password and click **Sign in**.
 2. The first time, you must choose a new password: at least 8 characters with a lowercase letter, a capital letter and a number.
 3. After 5 wrong passwords the account is locked for 15 minutes. An administrator can unlock it sooner.
 4. To leave, click **Sign out** at the bottom of the left menu. After 30 minutes without activity you are signed out automatically.

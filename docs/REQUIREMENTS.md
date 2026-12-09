@@ -83,6 +83,7 @@ One web system that records imports with their true cost, keeps stock correct au
 | FR28 | A dashboard shows sales and profit today, money owed and overdue, stock value, low stock, ageing, top debtors and recent sales |
 | FR29 | Eight reports (daily sales and profit, profit by product, stock position, low stock, unpaid invoices, imports by country, import batches, clinic income) can be viewed and downloaded as Excel files |
 | FR30 | An audit log records sign-ins, failed attempts, lockouts, creations, changes, cancellations, payments, price changes and report exports. The administrator can search and filter it |
+| FR31 | A public home page presents the business, its services and the tire clinic, and offers a staff sign in. Signing out returns the user to this page |
 
 ## 6. Non-functional requirements
 

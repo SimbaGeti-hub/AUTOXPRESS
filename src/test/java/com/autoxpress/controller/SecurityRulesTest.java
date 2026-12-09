@@ -55,6 +55,11 @@ class SecurityRulesTest {
     }
 
     @Test
+    void landingPageIsPublic() throws Exception {
+        mvc.perform(get("/")).andExpect(status().isOk());
+    }
+
+    @Test
     void cashierCannotOpenManagerAndAdminPages() throws Exception {
         for (String path : List.of("/dashboard", "/products", "/batches", "/suppliers", "/reports", "/admin/users")) {
             mvc.perform(get(path).with(user(principal("CASHIER")))).andExpect(status().isForbidden());
